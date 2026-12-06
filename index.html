@@ -276,7 +276,7 @@
     }
 
     .mode-btn {
-      padding: 10px 8px;
+      padding: 9px 8px;
       border-radius: 8px;
       border: 1.5px solid var(--rock-border);
       background: rgba(0, 0, 0, 0.65);
@@ -292,6 +292,14 @@
       border-color: var(--rock-cyan);
       background: rgba(0, 240, 255, 0.18);
       color: var(--rock-cyan);
+    }
+
+    .student-payment-card {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
 
     .mini-stats {
@@ -600,33 +608,14 @@
 
     </section>
 
-    <!-- TAB 4: RIEPILOGO PAGAMENTI OGNI 4 LEZIONI / MESE -->
+    <!-- TAB 4: RIEPILOGO PAGAMENTI OGNI 4 LEZIONI / MESE PER SINGOLO ALUNNO -->
     <section id="tab-blocks" class="hidden">
 
       <div class="card">
         <div class="card-title">Riepilogo Pagamenti & Lezioni</div>
         <p style="font-size:11px; color:#ffffff; margin-bottom:12px; text-shadow:1px 1px 2px #000;">
-          Scegli se visualizzare e conteggiare i <b>blocchi da 4 lezioni</b> oppure tutte le <b>lezioni del mese</b> (incluse quelle non fatte, assenze e recuperi, oltre a quelle fatte/pagate).
+          Scegli il metodo di pagamento per <b>ciascun alunno</b>: a <b>blocchi da 4 lezioni</b> oppure a <b>lezioni del mese</b>.
         </p>
-
-        <label>Modalità Elenco & Conteggio</label>
-        <div class="mode-switch-group">
-          <button type="button" id="mode-btn-4" class="mode-btn active" onclick="setBlocksMode('4_lessons')">
-            📦 4 Lezioni
-          </button>
-          <button type="button" id="mode-btn-month" class="mode-btn" onclick="setBlocksMode('month_lessons')">
-            📅 Lezioni Mese
-          </button>
-        </div>
-
-        <div id="blocks-month-filter" class="hidden" style="margin-bottom:14px;">
-          <label>Mese di riferimento (Tocca per aprire il calendario)</label>
-          <div class="date-ctrl">
-            <button type="button" onclick="changeMonth('blocks-month', -1, renderBlocks)" title="Mese precedente">❮</button>
-            <input type="month" id="blocks-month" onclick="openNativePicker(this)" onchange="renderBlocks()" style="margin-bottom:0; text-align:center;">
-            <button type="button" onclick="changeMonth('blocks-month', 1, renderBlocks)" title="Mese successivo">❯</button>
-          </div>
-        </div>
 
         <div id="blocks-container"></div>
       </div>
@@ -651,6 +640,11 @@
               <input type="number" step="0.50" id="cfg-child1-price">
             </div>
           </div>
+          <label>Metodo Pagamento Predefinito</label>
+          <select id="cfg-child1-mode">
+            <option value="4_lessons">📦 Ogni 4 Lezioni</option>
+            <option value="month_lessons">📅 Lezioni Mese</option>
+          </select>
         </div>
 
         <hr style="border:none; border-top:1px dashed var(--rock-border); margin:12px 0;">
@@ -668,6 +662,11 @@
               <input type="number" step="0.50" id="cfg-child2-price">
             </div>
           </div>
+          <label>Metodo Pagamento Predefinito</label>
+          <select id="cfg-child2-mode">
+            <option value="4_lessons">📦 Ogni 4 Lezioni</option>
+            <option value="month_lessons">📅 Lezioni Mese</option>
+          </select>
         </div>
 
         <button onclick="saveSettings()" class="btn" style="margin-top:8px;">
@@ -712,7 +711,7 @@
       </button>
       <button onclick="switchTab('blocks')" id="nav-blocks" class="nav-btn">
         <span style="font-size:16px;">💰</span>
-        <span>RIEP. 4 LEZ.</span>
+        <span>PAGAMENTI</span>
       </button>
       <button onclick="switchTab('options')" id="nav-options" class="nav-btn">
         <span style="font-size:16px;">⚙️</span>
@@ -730,7 +729,13 @@
     let entries = JSON.parse(localStorage.getItem('music_app_entries')) || {};
     let blockPayments = JSON.parse(localStorage.getItem('music_app_block_payments') || '{}');
     let monthPayments = JSON.parse(localStorage.getItem('music_app_month_payments') || '{}');
-    let blocksDisplayMode = localStorage.getItem('music_app_blocks_mode') || '4_lessons';
+
+    const legacyMode = localStorage.getItem('music_app_blocks_mode') || '4_lessons';
+    let childBillingModes = JSON.parse(localStorage.getItem('music_app_child_billing_modes') || 'null') || {
+      child1: legacyMode,
+      child2: legacyMode
+    };
+    let childSelectedMonths = JSON.parse(localStorage.getItem('music_app_child_selected_months') || '{}');
 
     function openNativePicker(input) {
       if (input && typeof input.showPicker === 'function') {
@@ -753,14 +758,23 @@
       return new Date(y, m - 1, d);
     }
 
+    function getChildSelectedMonth(childKey) {
+      if (!childSelectedMonths[childKey]) {
+        childSelectedMonths[childKey] =
+          document.getElementById('summary-month')?.value || formatLocalDate(new Date()).substring(0, 7);
+      }
+      return childSelectedMonths[childKey];
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const today = formatLocalDate(new Date());
       const currentMonth = today.substring(0, 7);
       document.getElementById('selected-date').value = today;
       document.getElementById('summary-month').value = currentMonth;
-      document.getElementById('blocks-month').value = currentMonth;
 
-      syncModeButtons();
+      if (!childSelectedMonths.child1) childSelectedMonths.child1 = currentMonth;
+      if (!childSelectedMonths.child2) childSelectedMonths.child2 = currentMonth;
+
       applyConfig();
       loadDateData();
     });
@@ -784,23 +798,26 @@
       if (tabId === 'blocks') renderBlocks();
     }
 
-    function setBlocksMode(mode) {
-      blocksDisplayMode = mode;
-      localStorage.setItem('music_app_blocks_mode', mode);
-      syncModeButtons();
+    function setChildBillingMode(childKey, mode) {
+      childBillingModes[childKey] = mode;
+      localStorage.setItem('music_app_child_billing_modes', JSON.stringify(childBillingModes));
+      applyConfig();
       renderBlocks();
     }
 
-    function syncModeButtons() {
-      const isMonth = blocksDisplayMode === 'month_lessons';
-      document.getElementById('mode-btn-4').classList.toggle('active', !isMonth);
-      document.getElementById('mode-btn-month').classList.toggle('active', isMonth);
-      document.getElementById('blocks-month-filter').classList.toggle('hidden', !isMonth);
+    function setChildMonthValue(childKey, monthVal) {
+      if (!monthVal) return;
+      childSelectedMonths[childKey] = monthVal;
+      localStorage.setItem('music_app_child_selected_months', JSON.stringify(childSelectedMonths));
+      renderBlocks();
+    }
 
-      if (isMonth && !document.getElementById('blocks-month').value) {
-        document.getElementById('blocks-month').value =
-          document.getElementById('summary-month').value || formatLocalDate(new Date()).substring(0, 7);
-      }
+    function changeChildMonth(childKey, delta) {
+      const val = getChildSelectedMonth(childKey);
+      const [y, m] = val.split('-').map(Number);
+      const next = new Date(y, m - 1 + delta, 1);
+      const nextStr = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+      setChildMonthValue(childKey, nextStr);
     }
 
     function applyConfig() {
@@ -815,10 +832,12 @@
       document.getElementById('cfg-child1-name').value = config.child1.name;
       document.getElementById('cfg-child1-instr').value = config.child1.instrument;
       document.getElementById('cfg-child1-price').value = config.child1.price;
+      document.getElementById('cfg-child1-mode').value = childBillingModes.child1 || '4_lessons';
 
       document.getElementById('cfg-child2-name').value = config.child2.name;
       document.getElementById('cfg-child2-instr').value = config.child2.instrument;
       document.getElementById('cfg-child2-price').value = config.child2.price;
+      document.getElementById('cfg-child2-mode').value = childBillingModes.child2 || '4_lessons';
     }
 
     function changeDate(delta) {
@@ -960,68 +979,82 @@
     }
 
     function renderBlocks() {
-      syncModeButtons();
       const allDates = Object.keys(entries).sort();
+      document.getElementById('blocks-container').innerHTML =
+        buildStudentPaymentSection('child1', config.child1, allDates) +
+        buildStudentPaymentSection('child2', config.child2, allDates);
+    }
 
-      if (blocksDisplayMode === 'month_lessons') {
-        const monthStr = document.getElementById('blocks-month').value;
-        let c1MonthList = [], c2MonthList = [];
+    function buildStudentPaymentSection(childKey, childCfg, allDates) {
+      const mode = childBillingModes[childKey] || '4_lessons';
+      const isMonth = mode === 'month_lessons';
+      const selectedMonth = getChildSelectedMonth(childKey);
 
+      let headerHtml = `<div class="student-payment-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;text-shadow:1px 1px 2px #000;">
+          <span style="font-size:15px;font-weight:700;color:var(--rock-gold);">${childCfg.name} (${childCfg.instrument})</span>
+          <span class="badge">${isMonth ? '📅 Mensile' : '📦 4 Lezioni'}</span>
+        </div>
+
+        <label>Metodo Maestro (${childCfg.name})</label>
+        <div class="mode-switch-group">
+          <button type="button" class="mode-btn ${!isMonth ? 'active' : ''}" onclick="setChildBillingMode('${childKey}', '4_lessons')">
+            📦 4 Lezioni
+          </button>
+          <button type="button" class="mode-btn ${isMonth ? 'active' : ''}" onclick="setChildBillingMode('${childKey}', 'month_lessons')">
+            📅 Lezioni Mese
+          </button>
+        </div>`;
+
+      if (isMonth) {
+        let monthList = [];
         allDates.forEach(date => {
-          if (!monthStr || !date.startsWith(monthStr)) return;
+          if (!selectedMonth || !date.startsWith(selectedMonth)) return;
           const entry = entries[date] || {};
-          if (entry.child1 && entry.child1.status && entry.child1.status !== 'none') {
-            c1MonthList.push({ date, status: entry.child1.status, note: entry.child1.note || '' });
-          }
-          if (entry.child2 && entry.child2.status && entry.child2.status !== 'none') {
-            c2MonthList.push({ date, status: entry.child2.status, note: entry.child2.note || '' });
+          const item = entry[childKey];
+          if (item && item.status && item.status !== 'none') {
+            monthList.push({ date, status: item.status, note: item.note || '' });
           }
         });
 
-        document.getElementById('blocks-container').innerHTML =
-          buildChildMonthLessonsHtml('child1', config.child1.name, config.child1.instrument, config.child1.price, c1MonthList, monthStr) +
-          `<hr style="border:none;border-top:1px dashed var(--rock-border);margin:16px 0;">` +
-          buildChildMonthLessonsHtml('child2', config.child2.name, config.child2.instrument, config.child2.price, c2MonthList, monthStr);
-        return;
+        headerHtml += `<div style="margin-bottom:12px;">
+          <label>Mese di riferimento (${childCfg.name})</label>
+          <div class="date-ctrl">
+            <button type="button" onclick="changeChildMonth('${childKey}', -1)" title="Mese precedente">❮</button>
+            <input type="month" value="${selectedMonth}" onclick="openNativePicker(this)" onchange="setChildMonthValue('${childKey}', this.value)" style="margin-bottom:0; text-align:center;">
+            <button type="button" onclick="changeChildMonth('${childKey}', 1)" title="Mese successivo">❯</button>
+          </div>
+        </div>` + buildChildMonthLessonsHtml(childKey, childCfg.price, monthList, selectedMonth);
+      } else {
+        let blockList = [];
+        allDates.forEach(date => {
+          const entry = entries[date] || {};
+          const item = entry[childKey];
+          if (item && ['done', 'paid_not_done'].includes(item.status)) {
+            blockList.push({ date, status: item.status });
+          }
+        });
+        headerHtml += buildChildBlocksHtml(childKey, childCfg.price, blockList);
       }
 
-      let c1List = [], c2List = [];
-      allDates.forEach(date => {
-        const entry = entries[date] || {};
-        if (entry.child1 && ['done','paid_not_done'].includes(entry.child1.status))
-          c1List.push({date, status: entry.child1.status});
-        if (entry.child2 && ['done','paid_not_done'].includes(entry.child2.status))
-          c2List.push({date, status: entry.child2.status});
-      });
-
-      document.getElementById('blocks-container').innerHTML =
-        buildChildBlocksHtml('child1', config.child1.name, config.child1.instrument, config.child1.price, c1List) +
-        `<hr style="border:none;border-top:1px dashed var(--rock-border);margin:16px 0;">` +
-        buildChildBlocksHtml('child2', config.child2.name, config.child2.instrument, config.child2.price, c2List);
+      headerHtml += `</div>`;
+      return headerHtml;
     }
 
-    function buildChildMonthLessonsHtml(childKey, childName, instrument, pricePerLesson, list, monthStr) {
+    function buildChildMonthLessonsHtml(childKey, pricePerLesson, list, monthStr) {
       const monthLabel = monthStr ? monthStr.split('-').reverse().join('/') : '';
       const payment = (monthPayments[childKey] || {})[monthStr] || {};
       const paid = payment.paid === true || payment.paid === 'true';
 
       if (!list.length) {
-        return `<div style="margin-bottom:12px;">
-          <div style="font-weight:700;color:var(--rock-gold);text-shadow:1px 1px 2px #000;">${childName} (${instrument}) • ${monthLabel}</div>
-          <p style="font-size:12px;color:#ffffff;font-style:italic;margin-top:4px;text-shadow:1px 1px 2px #000;">Nessuna lezione registrata nel mese selezionato.</p>
-        </div>`;
+        return `<p style="font-size:12px;color:#ffffff;font-style:italic;margin-top:4px;text-shadow:1px 1px 2px #000;">Nessuna lezione registrata nel mese ${monthLabel}.</p>`;
       }
 
       const paidOrDoneCount = list.filter(item => ['done', 'paid_not_done'].includes(item.status)).length;
       const otherOutcomesCount = list.length - paidOrDoneCount;
       const totalAmount = paidOrDoneCount * Number(pricePerLesson || 0);
 
-      let res = `<div style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;text-shadow:1px 1px 2px #000;">
-          <span style="font-weight:700;color:var(--rock-gold);">${childName} (${instrument}) • ${monthLabel}</span>
-          <span style="font-weight:700;color:var(--rock-cyan);">€ ${totalAmount.toFixed(2)}</span>
-        </div>
-        <div class="mini-stats">
+      let res = `<div class="mini-stats">
           <div class="mini-stat">
             <b>${list.length}</b>
             <span>Tot. Mese</span>
@@ -1045,7 +1078,7 @@
           <label style="margin-top:10px;">Data pagamento (Tocca per aprire il calendario)</label>
           <input type="date" value="${payment.date || ''}" onclick="openNativePicker(this)" onchange="saveMonthPayment('${childKey}','${monthStr}','date',this.value)" style="margin-bottom:8px;">
           <div style="font-size:12px;color:#ffffff;text-shadow:1px 1px 2px #000;">
-            Importo del mese: <b>€ ${totalAmount.toFixed(2)}</b>
+            Importo del mese (${monthLabel}): <b>€ ${totalAmount.toFixed(2)}</b>
             ${paid && payment.date ? ` • Pagato il ${payment.date.split('-').reverse().join('/')}` : ''}
           </div>
         </div>
@@ -1060,15 +1093,15 @@
         </div>`;
       });
 
-      res += `</div></div>`;
+      res += `</div>`;
       return res;
     }
 
-    function buildChildBlocksHtml(childKey, childName, instrument, pricePerLesson, list) {
-      if (!list.length) return `<div style="margin-bottom:12px;">
-        <div style="font-weight:700;color:var(--rock-gold);text-shadow:1px 1px 2px #000;">${childName} (${instrument})</div>
-        <p style="font-size:12px;color:#ffffff;font-style:italic;margin-top:4px;text-shadow:1px 1px 2px #000;">Nessuna lezione conteggiabile.</p></div>`;
-      let res = `<div style="margin-bottom:12px;"><div style="font-weight:700;color:var(--rock-gold);margin-bottom:8px;text-shadow:1px 1px 2px #000;">${childName} (${instrument})</div>`;
+    function buildChildBlocksHtml(childKey, pricePerLesson, list) {
+      if (!list.length) {
+        return `<p style="font-size:12px;color:#ffffff;font-style:italic;margin-top:4px;text-shadow:1px 1px 2px #000;">Nessuna lezione conteggiabile.</p>`;
+      }
+      let res = ``;
       let pendingCredits = [];
       for (let i = 0, blockIndex = 1; i < list.length; i += 4, blockIndex++) {
         const chunk = list.slice(i, i + 4);
@@ -1113,7 +1146,6 @@
         }
         res += `</div></div>`;
       }
-      res += `</div>`;
       return res;
     }
 
@@ -1132,13 +1164,17 @@
       config.child1.name = document.getElementById('cfg-child1-name').value || "Bambino 1";
       config.child1.instrument = document.getElementById('cfg-child1-instr').value || "Batteria";
       config.child1.price = parseFloat(document.getElementById('cfg-child1-price').value) || 0;
+      childBillingModes.child1 = document.getElementById('cfg-child1-mode').value || '4_lessons';
 
       config.child2.name = document.getElementById('cfg-child2-name').value || "Bambino 2";
       config.child2.instrument = document.getElementById('cfg-child2-instr').value || "Chitarra";
       config.child2.price = parseFloat(document.getElementById('cfg-child2-price').value) || 0;
+      childBillingModes.child2 = document.getElementById('cfg-child2-mode').value || '4_lessons';
 
       localStorage.setItem('music_app_config', JSON.stringify(config));
+      localStorage.setItem('music_app_child_billing_modes', JSON.stringify(childBillingModes));
       applyConfig();
+      renderBlocks();
       showToast("Impostazioni salvate!");
     }
 
@@ -1240,7 +1276,13 @@
     }
 
     function exportData() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ config, entries, blockPayments, monthPayments }));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+        config,
+        entries,
+        blockPayments,
+        monthPayments,
+        childBillingModes
+      }));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `backup_lezioni_musica.json`);
@@ -1268,10 +1310,15 @@
               localStorage.setItem('music_app_month_payments', JSON.stringify(importedData.monthPayments));
               monthPayments = importedData.monthPayments;
             }
+            if (importedData.childBillingModes) {
+              localStorage.setItem('music_app_child_billing_modes', JSON.stringify(importedData.childBillingModes));
+              childBillingModes = importedData.childBillingModes;
+            }
             config = importedData.config;
             entries = importedData.entries;
             applyConfig();
             loadDateData();
+            renderBlocks();
             showToast("Backup ripristinato!");
           } else {
             alert("File di backup non valido.");
