@@ -13,6 +13,9 @@
     }
   </script>
 
+  <!-- Google Identity Services per Login & Google Drive -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,10 +101,11 @@
       display: flex; 
       justify-content: space-between; 
       align-items: center; 
+      gap: 8px;
     }
 
     header h1 { 
-      font-size: 20px; 
+      font-size: 18px; 
       font-weight: 700;
       letter-spacing: 0.5px;
       text-transform: uppercase;
@@ -116,6 +120,30 @@
       letter-spacing: 0.5px;
       font-weight: 600;
       text-shadow: 1px 1px 3px #000000;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-pill {
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--rock-cyan);
+      border: 1.5px solid var(--rock-cyan);
+      border-radius: 20px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .auth-pill.logged-in {
+      color: var(--rock-green);
+      border-color: var(--rock-green);
     }
 
     main { 
@@ -226,6 +254,48 @@
     .btn-secondary { background: linear-gradient(180deg, #ffc107 0%, #ff8f00 100%); color: #000; text-shadow: none; font-weight: 700; }
     .btn-pink { background: linear-gradient(180deg, #e040fb 0%, #aa00ff 100%); color: #fff; }
     .btn-danger { background: linear-gradient(180deg, rgba(60,0,0,0.8) 0%, rgba(20,0,0,0.9) 100%); color: var(--rock-red); border: 1px solid var(--rock-red); }
+
+    .drive-box {
+      background: rgba(0, 0, 0, 0.62);
+      border: 1.5px solid var(--rock-cyan);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .drive-status-line {
+      font-size: 12px;
+      color: #fff;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .drive-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 8px 0 0 0;
+      cursor: pointer;
+    }
+
+    .checkbox-inline input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #00f0ff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     /* RIEPILOGO MENSILE */
     .grid-3 { 
@@ -528,7 +598,7 @@
       background: none; 
       color: #ccc; 
       font-size: 11px; 
-      font-weight: 600;
+      font-weight: 600; 
       cursor: pointer; 
       display: flex; 
       flex-direction: column; 
@@ -600,7 +670,10 @@
       <h1>🎸 Lezioni Musica 🥁</h1>
       <p>Registro & Contabilità</p>
     </div>
-    <button onclick="switchTab('options')" style="background:rgba(0,0,0,0.65); color:var(--rock-gold); border:1.5px solid var(--rock-gold); border-radius:50%; width:38px; height:38px; font-size:16px; cursor:pointer;">⚙️</button>
+    <div class="header-actions">
+      <button type="button" id="header-auth-btn" onclick="handleHeaderAuthClick()" class="auth-pill">🔐 Login Drive</button>
+      <button type="button" onclick="switchTab('options')" style="background:rgba(0,0,0,0.65); color:var(--rock-gold); border:1.5px solid var(--rock-gold); border-radius:50%; width:38px; height:38px; font-size:16px; cursor:pointer;">⚙️</button>
+    </div>
   </header>
 
   <div id="toast">Salvato con successo!</div>
@@ -937,6 +1010,45 @@
         </button>
       </div>
 
+      <!-- LOGIN & GOOGLE DRIVE -->
+      <div class="card">
+        <div class="card-title" style="color:var(--rock-cyan); border-bottom:1.5px solid var(--rock-border); padding-bottom:8px;">☁️ Login & Google Drive</div>
+
+        <div class="drive-box">
+          <div id="drive-account-status" class="drive-status-line">Stato: Non connesso a Google Drive</div>
+          <div id="drive-sync-meta" style="font-size:11px; color:var(--rock-gold); margin-bottom:10px; text-shadow:1px 1px 2px #000;">Ultimo sync: mai</div>
+
+          <div class="drive-grid-2" style="margin-bottom:8px;">
+            <button type="button" id="btn-drive-login" onclick="loginGoogleDrive()" class="btn btn-excel btn-sm" style="width:100%; padding:10px;">
+              🔐 ACCEDI CON GOOGLE
+            </button>
+            <button type="button" id="btn-drive-logout" onclick="logoutGoogleDrive()" class="btn btn-danger btn-sm" style="width:100%; padding:10px;" disabled>
+              🚪 LOGOUT
+            </button>
+          </div>
+
+          <div class="drive-grid-2">
+            <button type="button" id="btn-drive-upload" onclick="syncUploadToDrive(false)" class="btn btn-green btn-sm" style="width:100%; padding:10px;">
+              ☁️ SALVA SU DRIVE
+            </button>
+            <button type="button" id="btn-drive-download" onclick="syncDownloadFromDrive()" class="btn btn-secondary btn-sm" style="width:100%; padding:10px;">
+              📥 SCARICA DA DRIVE
+            </button>
+          </div>
+
+          <label class="checkbox-inline">
+            <input type="checkbox" id="drive-auto-sync" onchange="toggleAutoSync()">
+            <span>Sincronizza automaticamente su Drive (ogni 5s se modificato)</span>
+          </label>
+        </div>
+
+        <label>Google Client ID (OAuth Web Client)</label>
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <input type="text" id="cfg-google-client-id" placeholder="xxxx.apps.googleusercontent.com" style="margin-bottom:0; flex:1;">
+          <button type="button" onclick="saveGoogleClientId()" class="btn btn-secondary btn-sm" style="padding:12px;">SALVA ID</button>
+        </div>
+      </div>
+
       <div class="card">
         <label>Esportazione & Backup Dati</label>
         <p style="font-size:11px; margin-bottom:12px; color:#ffffff; text-shadow:1px 1px 2px #000;">Esporta i dati in formato Excel o trasferisci il backup su altri dispositivi.</p>
@@ -980,6 +1092,11 @@
   </nav>
 
   <script>
+    // Opzionale: inserisci qui il tuo Client ID predefinito se vuoi evitarne l'inserimento manuale
+    const DEFAULT_GOOGLE_CLIENT_ID = "";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+    const DRIVE_BACKUP_FILENAME = "registro_lezioni_musica_backup.json";
+
     let config = JSON.parse(localStorage.getItem('music_app_config')) || {
       child1: { name: "Bambino 1", instrument: "Batteria", price: 22.50 },
       child2: { name: "Bambino 2", instrument: "Chitarra", price: 20.00 }
@@ -987,6 +1104,22 @@
 
     let entries = JSON.parse(localStorage.getItem('music_app_entries')) || {};
     let payments = JSON.parse(localStorage.getItem('music_app_payments')) || [];
+
+    let driveSettings = JSON.parse(localStorage.getItem('music_app_drive_settings')) || {
+      clientId: DEFAULT_GOOGLE_CLIENT_ID,
+      autoSync: false,
+      lastSyncAt: null,
+      fileId: null,
+      lastSyncedSnapshot: null
+    };
+
+    let googleAccessToken = null;
+    let googleTokenExpiresAt = 0;
+    let googleUserProfile = null;
+    let tokenClient = null;
+    let pendingDriveAction = null;
+    let autoReconnectAttempted = false;
+    let isSyncingNow = false;
 
     let activePaymentChildNum = 1;
     let editingPaymentId = null;
@@ -997,14 +1130,45 @@
       document.getElementById('summary-month').value = today.substring(0, 7);
 
       applyConfig();
+      applyDriveSettingsUI();
       loadDateData();
+      updateDriveAuthUI();
+
+      // Tentativo riconnessione silenziosa all'avvio/refresh se il Client ID è già presente
+      scheduleSilentReconnect();
+
+      // Loop di sincronizzazione ogni 5 secondi quando attivo
+      setInterval(() => {
+        if (!driveSettings.autoSync || isSyncingNow) return;
+        const currentSnapshot = getDataSnapshotString();
+        if (currentSnapshot === driveSettings.lastSyncedSnapshot) return;
+
+        if (hasValidGoogleToken()) {
+          syncUploadToDrive(true);
+        } else if (getActiveClientId() && window.google && google.accounts && google.accounts.oauth2) {
+          ensureGoogleToken(() => syncUploadToDrive(true), false);
+        }
+      }, 5000);
     });
+
+    function scheduleSilentReconnect(retries = 20) {
+      if (autoReconnectAttempted) return;
+      const clientId = getActiveClientId();
+      if (!clientId) return;
+
+      if (window.google && google.accounts && google.accounts.oauth2) {
+        autoReconnectAttempted = true;
+        ensureGoogleToken(null, false);
+      } else if (retries > 0) {
+        setTimeout(() => scheduleSilentReconnect(retries - 1), 250);
+      }
+    }
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.innerText = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2000);
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function switchTab(tabId) {
@@ -1016,6 +1180,7 @@
       if (activeNav) activeNav.classList.add('active');
 
       if (tabId === 'summary') renderSummary();
+      if (tabId === 'options') updateDriveAuthUI();
     }
 
     function applyConfig() {
@@ -1034,6 +1199,375 @@
       document.getElementById('cfg-child2-name').value = config.child2.name;
       document.getElementById('cfg-child2-instr').value = config.child2.instrument;
       document.getElementById('cfg-child2-price').value = config.child2.price;
+    }
+
+    function applyDriveSettingsUI() {
+      const clientIdInput = document.getElementById('cfg-google-client-id');
+      const autoSyncCb = document.getElementById('drive-auto-sync');
+      if (clientIdInput) clientIdInput.value = driveSettings.clientId || '';
+      if (autoSyncCb) autoSyncCb.checked = !!driveSettings.autoSync;
+      updateLastSyncLabel();
+    }
+
+    function updateLastSyncLabel() {
+      const el = document.getElementById('drive-sync-meta');
+      if (!el) return;
+      if (!driveSettings.lastSyncAt) {
+        el.innerText = 'Ultimo sync: mai';
+      } else {
+        const dt = new Date(driveSettings.lastSyncAt);
+        el.innerText = `Ultimo sync: ${dt.toLocaleDateString('it-IT')} ${dt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      }
+    }
+
+    function persistDriveSettings() {
+      localStorage.setItem('music_app_drive_settings', JSON.stringify(driveSettings));
+      updateLastSyncLabel();
+    }
+
+    function saveGoogleClientId() {
+      const val = (document.getElementById('cfg-google-client-id').value || '').trim();
+      driveSettings.clientId = val;
+      googleAccessToken = null;
+      googleTokenExpiresAt = 0;
+      googleUserProfile = null;
+      tokenClient = null;
+      autoReconnectAttempted = false;
+      persistDriveSettings();
+      updateDriveAuthUI();
+      showToast(val ? "Google Client ID salvato!" : "Google Client ID rimosso.");
+      if (val) scheduleSilentReconnect();
+    }
+
+    function toggleAutoSync() {
+      driveSettings.autoSync = !!document.getElementById('drive-auto-sync').checked;
+      persistDriveSettings();
+      showToast(driveSettings.autoSync ? "Sincronizzazione ogni 5s attiva" : "Sincronizzazione automatica disattivata");
+      if (driveSettings.autoSync) {
+        if (hasValidGoogleToken()) {
+          syncUploadToDrive(true);
+        } else if (getActiveClientId()) {
+          ensureGoogleToken(() => syncUploadToDrive(true), false);
+        }
+      }
+    }
+
+    function getActiveClientId() {
+      const fromInput = (document.getElementById('cfg-google-client-id')?.value || '').trim();
+      if (fromInput) {
+        driveSettings.clientId = fromInput;
+        persistDriveSettings();
+      }
+      return (driveSettings.clientId || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
+    }
+
+    function hasValidGoogleToken() {
+      return !!(googleAccessToken && Date.now() < googleTokenExpiresAt - 15000);
+    }
+
+    function updateDriveAuthUI() {
+      const isLoggedIn = hasValidGoogleToken();
+      const headerBtn = document.getElementById('header-auth-btn');
+      const statusEl = document.getElementById('drive-account-status');
+      const loginBtn = document.getElementById('btn-drive-login');
+      const logoutBtn = document.getElementById('btn-drive-logout');
+
+      if (headerBtn) {
+        if (isLoggedIn) {
+          headerBtn.innerText = '🚪 Logout';
+          headerBtn.classList.add('logged-in');
+          headerBtn.title = googleUserProfile?.email || 'Connesso a Google Drive';
+        } else {
+          headerBtn.innerText = '🔐 Login Drive';
+          headerBtn.classList.remove('logged-in');
+          headerBtn.title = 'Accedi con Google Client ID';
+        }
+      }
+
+      if (statusEl) {
+        if (isLoggedIn) {
+          const who = googleUserProfile?.email
+            ? `${googleUserProfile.name ? googleUserProfile.name + ' • ' : ''}${googleUserProfile.email}`
+            : 'Account Google connesso';
+          statusEl.innerHTML = `Stato: <strong style="color:var(--rock-green);">Connesso</strong> (${who})`;
+        } else {
+          statusEl.innerHTML = `Stato: <strong style="color:var(--rock-gold);">Non connesso</strong> — riconnessione automatica attiva se già autorizzato`;
+        }
+      }
+
+      if (loginBtn) loginBtn.disabled = isLoggedIn;
+      if (logoutBtn) logoutBtn.disabled = !isLoggedIn;
+    }
+
+    function handleHeaderAuthClick() {
+      if (hasValidGoogleToken()) {
+        logoutGoogleDrive();
+      } else {
+        loginGoogleDrive();
+      }
+    }
+
+    async function fetchGoogleUserInfo() {
+      if (!googleAccessToken) return;
+      try {
+        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (res.ok) {
+          googleUserProfile = await res.json();
+          updateDriveAuthUI();
+        }
+      } catch (_) {}
+    }
+
+    function ensureGoogleToken(onAuthorized, interactive = true) {
+      const clientId = getActiveClientId();
+      if (!clientId) {
+        if (interactive) {
+          switchTab('options');
+          alert("Inserisci prima il tuo Google Client ID nella sezione 'Login & Google Drive' in Opzioni.");
+        }
+        return;
+      }
+
+      if (hasValidGoogleToken()) {
+        if (typeof onAuthorized === 'function') onAuthorized();
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        if (interactive) {
+          alert("Servizio Google Identity non ancora caricato. Controlla la connessione e riprova.");
+        }
+        return;
+      }
+
+      pendingDriveAction = typeof onAuthorized === 'function' ? onAuthorized : null;
+
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPE,
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.error) {
+            pendingDriveAction = null;
+            updateDriveAuthUI();
+            if (interactive) {
+              alert("Accesso Google non completato: " + (tokenResponse.error_description || tokenResponse.error));
+            }
+            return;
+          }
+
+          if (tokenResponse && tokenResponse.access_token) {
+            googleAccessToken = tokenResponse.access_token;
+            const expiresInSec = Number(tokenResponse.expires_in) || 3600;
+            googleTokenExpiresAt = Date.now() + expiresInSec * 1000;
+            await fetchGoogleUserInfo();
+            updateDriveAuthUI();
+            if (interactive) showToast("Connesso a Google Drive!");
+
+            const action = pendingDriveAction;
+            pendingDriveAction = null;
+            if (action) action();
+          }
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : '' });
+    }
+
+    function loginGoogleDrive() {
+      ensureGoogleToken(() => {
+        if (driveSettings.autoSync) {
+          syncUploadToDrive(true);
+        }
+      }, true);
+    }
+
+    function logoutGoogleDrive() {
+      const tokenToRevoke = googleAccessToken;
+      googleAccessToken = null;
+      googleTokenExpiresAt = 0;
+      googleUserProfile = null;
+      pendingDriveAction = null;
+      updateDriveAuthUI();
+
+      if (tokenToRevoke && window.google && google.accounts && google.accounts.oauth2 && typeof google.accounts.oauth2.revoke === 'function') {
+        google.accounts.oauth2.revoke(tokenToRevoke, () => {});
+      }
+
+      showToast("Logout effettuato.");
+    }
+
+    function getDataSnapshotString() {
+      return JSON.stringify({ config, entries, payments });
+    }
+
+    function buildBackupPayload() {
+      return {
+        app: "registro_lezioni_musica",
+        updatedAt: new Date().toISOString(),
+        config,
+        entries,
+        payments
+      };
+    }
+
+    async function findDriveBackupFileId() {
+      if (driveSettings.fileId) {
+        const checkRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveSettings.fileId)}?fields=id,trashed`,
+          { headers: { Authorization: `Bearer ${googleAccessToken}` } }
+        );
+        if (checkRes.ok) {
+          const info = await checkRes.json();
+          if (!info.trashed) return info.id;
+        }
+        driveSettings.fileId = null;
+        persistDriveSettings();
+      }
+
+      const q = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+      const listRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=1`,
+        { headers: { Authorization: `Bearer ${googleAccessToken}` } }
+      );
+      if (!listRes.ok) {
+        throw new Error(`Errore ricerca file Drive (${listRes.status})`);
+      }
+
+      const data = await listRes.json();
+      const foundId = data.files && data.files.length ? data.files[0].id : null;
+      if (foundId) {
+        driveSettings.fileId = foundId;
+        persistDriveSettings();
+      }
+      return foundId;
+    }
+
+    async function syncUploadToDrive(silent = false) {
+      if (!hasValidGoogleToken()) {
+        if (silent) return;
+        ensureGoogleToken(() => syncUploadToDrive(false), true);
+        return;
+      }
+
+      if (isSyncingNow) return;
+      isSyncingNow = true;
+
+      try {
+        const snapshotNow = getDataSnapshotString();
+        const existingId = await findDriveBackupFileId();
+        const jsonString = JSON.stringify(buildBackupPayload(), null, 2);
+
+        if (existingId) {
+          const updRes = await fetch(
+            `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media`,
+            {
+              method: 'PATCH',
+              headers: {
+                Authorization: `Bearer ${googleAccessToken}`,
+                'Content-Type': 'application/json'
+              },
+              body: jsonString
+            }
+          );
+          if (!updRes.ok) throw new Error(`Errore aggiornamento Drive (${updRes.status})`);
+        } else {
+          const metadata = {
+            name: DRIVE_BACKUP_FILENAME,
+            mimeType: 'application/json'
+          };
+          const boundary = '-------MusicAppBoundary' + Date.now();
+          const multipartBody =
+            `--${boundary}\r\n` +
+            `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+            `${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\n` +
+            `Content-Type: application/json\r\n\r\n` +
+            `${jsonString}\r\n` +
+            `--${boundary}--`;
+
+          const createRes = await fetch(
+            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${googleAccessToken}`,
+                'Content-Type': `multipart/related; boundary="${boundary}"`
+              },
+              body: multipartBody
+            }
+          );
+          if (!createRes.ok) throw new Error(`Errore creazione file Drive (${createRes.status})`);
+          const created = await createRes.json();
+          driveSettings.fileId = created.id;
+        }
+
+        driveSettings.lastSyncAt = new Date().toISOString();
+        driveSettings.lastSyncedSnapshot = snapshotNow;
+        persistDriveSettings();
+        if (!silent) showToast("Salvato su Google Drive!");
+      } catch (err) {
+        if (!silent) alert("Errore salvataggio su Google Drive: " + err.message);
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function syncDownloadFromDrive() {
+      if (!hasValidGoogleToken()) {
+        ensureGoogleToken(() => syncDownloadFromDrive(), true);
+        return;
+      }
+
+      try {
+        const fileId = await findDriveBackupFileId();
+        if (!fileId) {
+          alert("Nessun file di backup trovato su Google Drive per questo account.");
+          return;
+        }
+
+        const res = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
+          { headers: { Authorization: `Bearer ${googleAccessToken}` } }
+        );
+        if (!res.ok) throw new Error(`Errore download Drive (${res.status})`);
+
+        const imported = await res.json();
+        if (!imported || !imported.config || !imported.entries) {
+          alert("Il file su Google Drive non contiene dati validi.");
+          return;
+        }
+
+        const importedPayments = Array.isArray(imported.payments) ? imported.payments : [];
+        config = imported.config;
+        entries = imported.entries;
+        payments = importedPayments;
+
+        localStorage.setItem('music_app_config', JSON.stringify(config));
+        localStorage.setItem('music_app_entries', JSON.stringify(entries));
+        localStorage.setItem('music_app_payments', JSON.stringify(payments));
+
+        driveSettings.fileId = fileId;
+        driveSettings.lastSyncAt = new Date().toISOString();
+        driveSettings.lastSyncedSnapshot = getDataSnapshotString();
+        persistDriveSettings();
+
+        applyConfig();
+        loadDateData();
+        if (!document.getElementById('tab-summary').classList.contains('hidden')) {
+          renderSummary();
+        }
+        showToast("Dati scaricati da Google Drive!");
+      } catch (err) {
+        alert("Errore durante il download da Google Drive: " + err.message);
+      }
+    }
+
+    function maybeAutoSyncDrive() {
+      if (driveSettings.autoSync && hasValidGoogleToken()) {
+        syncUploadToDrive(true);
+      }
     }
 
     function changeDate(delta) {
@@ -1068,6 +1602,7 @@
       };
 
       localStorage.setItem('music_app_entries', JSON.stringify(entries));
+      maybeAutoSyncDrive();
       showToast("Salvataggio completato!");
     }
 
@@ -1274,6 +1809,7 @@
       }
 
       localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      maybeAutoSyncDrive();
       closePaymentModal();
       renderSummary();
       showToast(editingPaymentId ? "Pagamento aggiornato!" : `Pagamento di € ${amount.toFixed(2)} salvato!`);
@@ -1283,6 +1819,7 @@
       if (!confirm("Vuoi eliminare questo pagamento? Le relative lezioni torneranno tra quelle da saldare.")) return;
       payments = payments.filter(p => p.id !== paymentId);
       localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      maybeAutoSyncDrive();
       renderSummary();
       showToast("Pagamento eliminato.");
     }
@@ -1551,8 +2088,13 @@
       config.child2.instrument = document.getElementById('cfg-child2-instr').value || "Chitarra";
       config.child2.price = parseFloat(document.getElementById('cfg-child2-price').value) || 0;
 
+      const clientIdVal = (document.getElementById('cfg-google-client-id')?.value || '').trim();
+      driveSettings.clientId = clientIdVal;
+      persistDriveSettings();
+
       localStorage.setItem('music_app_config', JSON.stringify(config));
       applyConfig();
+      maybeAutoSyncDrive();
       showToast("Impostazioni salvate!");
     }
 
@@ -1975,6 +2517,7 @@
             payments = importedPayments;
             applyConfig();
             loadDateData();
+            maybeAutoSyncDrive();
             showToast("Backup ripristinato!");
           } else {
             alert("File di backup non valido.");
@@ -1993,10 +2536,10 @@
         entries = {};
         payments = [];
         loadDateData();
+        maybeAutoSyncDrive();
         showToast("Dati cancellati.");
       }
     }
   </script>
 </body>
 </html>
-```[cite: 5, 6]
