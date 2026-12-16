@@ -47,9 +47,12 @@
       min-height: 100vh;
       position: relative;
       background-image: 
-        radial-gradient(circle at 50% 20%, rgba(98, 68, 155, 0.45) 0%, transparent 65%),
-        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" opacity="0.06"><text x="15" y="45" font-size="34">🎸</text><text x="68" y="92" font-size="34">🥁</text></svg>');
-      background-attachment: fixed;
+        radial-gradient(circle at 50% 15%, rgba(255, 204, 0, 0.22) 0%, rgba(0, 229, 255, 0.12) 38%, rgba(45, 27, 78, 0.88) 78%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 1200' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='beamL' x1='0' y1='0' x2='0.6' y2='1'><stop offset='0%' stop-color='%23ffcc00' stop-opacity='0.28'/><stop offset='100%' stop-color='%23ffcc00' stop-opacity='0'/></linearGradient><linearGradient id='beamR' x1='1' y1='0' x2='0.4' y2='1'><stop offset='0%' stop-color='%2300e5ff' stop-opacity='0.25'/><stop offset='100%' stop-color='%2300e5ff' stop-opacity='0'/></linearGradient><linearGradient id='stageGrad' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%234a2c82' stop-opacity='0.75'/><stop offset='100%' stop-color='%231c0d36' stop-opacity='0.95'/></linearGradient></defs><polygon points='90,0 230,0 440,960 120,960' fill='url(%23beamL)'/><polygon points='570,0 710,0 680,960 360,960' fill='url(%23beamR)'/><g opacity='0.22' fill='%23ffcc00'><path d='M120,210 l28,-45 l-12,0 l18,-35 l-42,48 l14,0 z'/><path d='M670,260 l26,-42 l-11,0 l16,-32 l-38,44 l13,0 z'/><text x='180' y='340' font-size='54'>♪</text><text x='590' y='410' font-size='62'>♫</text><text x='110' y='560' font-size='48'>🎸</text><text x='640' y='610' font-size='48'>🥁</text></g><g transform='translate(70,730)' opacity='0.48'><rect x='0' y='40' width='95' height='115' rx='10' fill='%2323113d' stroke='%23ffcc00' stroke-width='4'/><circle cx='47' cy='82' r='22' fill='%23160929' stroke='%2300e5ff' stroke-width='3'/><circle cx='47' cy='125' r='16' fill='%23160929' stroke='%23ff3399' stroke-width='3'/></g><g transform='translate(635,730)' opacity='0.48'><rect x='0' y='40' width='95' height='115' rx='10' fill='%2323113d' stroke='%23ffcc00' stroke-width='4'/><circle cx='47' cy='82' r='22' fill='%23160929' stroke='%2300e5ff' stroke-width='3'/><circle cx='47' cy='125' r='16' fill='%23160929' stroke='%23ff3399' stroke-width='3'/></g><g transform='translate(280,690)' opacity='0.52'><ellipse cx='120' cy='115' rx='72' ry='55' fill='%233a2263' stroke='%23ffcc00' stroke-width='5'/><circle cx='120' cy='115' r='24' fill='%231b0b33' stroke='%2339ff14' stroke-width='3'/><line x1='65' y1='65' x2='45' y2='25' stroke='%2300e5ff' stroke-width='4'/><line x1='175' y1='65' x2='195' y2='25' stroke='%2300e5ff' stroke-width='4'/><rect x='114' y='15' width='12' height='55' rx='4' fill='%23ff9900' stroke='%23fff' stroke-width='2'/></g><g transform='translate(145,745) rotate(-22)' opacity='0.55'><path d='M20,55 C-15,40 -10,5 25,15 C45,20 55,5 85,12 C110,18 115,52 90,68 C65,84 40,65 20,55 Z' fill='%23ff3399' stroke='%23ffcc00' stroke-width='4'/><rect x='95' y='32' width='135' height='12' rx='4' fill='%23ffcc00' stroke='%231b0b33' stroke-width='2'/><circle cx='55' cy='42' r='12' fill='%231b0b33'/></g><rect x='0' y='885' width='800' height='315' fill='url(%23stageGrad)'/><line x1='0' y1='885' x2='800' y2='885' stroke='%23ffcc00' stroke-width='6'/></svg>");
+      background-size: cover, cover;
+      background-position: center top, center bottom;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed, fixed;
     }
 
     /* HEADER STILE CARTOON ROCK */
@@ -1040,8 +1043,6 @@
       return set;
     }
 
-    // Restituisce SOLO le lezioni FATTE (status === 'done') non ancora saldate (anche di mesi diversi).
-    // Se si modifica un pagamento esistente, include anche le date già presenti in quel pagamento.
     function getAvailableDoneLessonsForPayment(childNum, existingPayment = null) {
       const childKey = `child${childNum}`;
       const paidSetOther = getPaidDatesSet(childNum, existingPayment ? existingPayment.id : null);
@@ -1516,7 +1517,6 @@
       showToast("Impostazioni salvate!");
     }
 
-    // --- ESPORTAZIONE EXCEL CURATA CON RIEPILOGO GENERALE, MENSILE E PAGAMENTI ---
     function exportToExcel() {
       if (typeof XLSX === 'undefined') {
         alert("Libreria Excel non disponibile. Controlla la connessione e riprova.");
@@ -1843,9 +1843,9 @@
         monthDates.forEach(date => {
           const entry = entries[date] || {};
           const formattedDate = date.split('-').reverse().join('/');
-          const c1St = entry.child1 ? getStatusText(entry.child1.status) : '-';
+          const c1St = (entry.child1 && entry.child1.status !== 'none') ? getStatusText(entry.child1.status) : '';
           const c1Nt = entry.child1?.note || '';
-          const c2St = entry.child2 ? getStatusText(entry.child2.status) : '-';
+          const c2St = (entry.child2 && entry.child2.status !== 'none') ? getStatusText(entry.child2.status) : '';
           const c2Nt = entry.child2?.note || '';
 
           const absList = [];
@@ -1854,7 +1854,7 @@
           if (entry.child2?.status === 'maestro_absent') absList.push(`${config.child2.name}: Ass. Maestro`);
           if (entry.child2?.status === 'student_absent') absList.push(`${config.child2.name}: Ass. Alunno`);
 
-          mRows.push([formattedDate, c1St, c1Nt, c2St, c2Nt, absList.join(' | ') || '-']);
+          mRows.push([formattedDate, c1St, c1Nt, c2St, c2Nt, absList.join(' | ') || '']);
         });
 
         const wsMonth = XLSX.utils.aoa_to_sheet(mRows);
@@ -1907,7 +1907,7 @@
         case 'paid_not_done': return 'Pagata ma non fatta';
         case 'maestro_absent': return 'Assenza Maestro';
         case 'student_absent': return 'Assenza Alunno';
-        default: return 'Non prevista';
+        default: return '';
       }
     }
 
