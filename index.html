@@ -3,457 +3,646 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Registro Lezioni Musica</title>
-
-  <!-- SheetJS per esportazione Excel -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <title>Registro Lezioni Musica - Cartoon Edition</title>
+  
+  <!-- SheetJS + stili Excel (con fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+    }
+  </script>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --rock-bg: #121212;
-      --rock-card: rgba(10, 10, 10, 0.45);
-      --rock-black: rgba(0, 0, 0, 0.65);
-      --rock-red: #ff2a2a;
-      --rock-gold: #ffb703;
-      --rock-cyan: #00f0ff;
-      --rock-green: #39ff14;
-      --rock-purple: #b5179e;
-      --rock-orange: #ff6000;
-      --rock-text: #ffffff;
-      --rock-border: rgba(255, 255, 255, 0.3);
-      color-scheme: dark;
+      --cartoon-card: rgba(58, 34, 99, 0.90);
+      --cartoon-card-border: #ffcc00;
+      --cartoon-accent-yellow: #ffcc00;
+      --cartoon-accent-cyan: #00e5ff;
+      --cartoon-accent-pink: #ff3399;
+      --cartoon-accent-green: #39ff14;
+      --cartoon-text: #ffffff;
+      --cartoon-text-muted: #e2d9f3;
+      --cartoon-btn: linear-gradient(180deg, #ff9900 0%, #ff6600 100%);
+      --cartoon-btn-shadow: #b33600;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', sans-serif;
-      font-weight: 400;
-      -webkit-tap-highlight-color: transparent;
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      font-family: 'Inter', sans-serif; 
+      -webkit-tap-highlight-color: transparent; 
     }
 
-    body {
-      background-color: var(--rock-bg);
-      color: var(--rock-text);
-      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+    body { 
+      background-color: #2d1b4e; 
+      color: var(--cartoon-text); 
+      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); 
       min-height: 100vh;
       position: relative;
+      background-image: 
+        radial-gradient(circle at 50% 20%, rgba(98, 68, 155, 0.45) 0%, transparent 65%),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" opacity="0.06"><text x="15" y="45" font-size="34">🎸</text><text x="68" y="92" font-size="34">🥁</text></svg>');
+      background-attachment: fixed;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-image: url('https://lh3.googleusercontent.com/d/1vvePxbP0DuQV1ohg6A_z-bSpF_f065Dq');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      filter: brightness(0.75);
-      z-index: -1;
+    /* HEADER STILE CARTOON ROCK */
+    header { 
+      background: linear-gradient(135deg, rgba(74, 44, 130, 0.95) 0%, rgba(41, 21, 79, 0.95) 100%); 
+      color: var(--cartoon-accent-yellow); 
+      padding: 16px; 
+      position: sticky; 
+      top: 0; 
+      z-index: 30; 
+      border-bottom: 4px solid var(--cartoon-accent-yellow); 
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      backdrop-filter: blur(6px);
     }
 
-    .musical-bg-decor {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.04;
-      overflow: hidden;
-      font-size: 50px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-around;
-      align-content: space-around;
-    }
-
-    header {
-      background-color: rgba(0, 0, 0, 0.6);
-      color: var(--rock-red);
-      padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      border-bottom: 3px solid var(--rock-red);
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    header h1 {
-      font-size: 20px;
+    header h1 { 
+      font-size: 18px; 
       font-weight: 700;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      color: var(--rock-red);
-      text-shadow: 2px 2px 4px #000000;
+      color: var(--cartoon-accent-yellow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 2px 2px 0px #000;
     }
 
-    header p {
-      font-size: 11px;
-      color: var(--rock-gold);
+    header p { 
+      font-size: 11px; 
+      color: var(--cartoon-accent-cyan); 
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
       font-weight: 600;
-      text-shadow: 1px 1px 3px #000000;
     }
 
-    main {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px;
+    main { 
+      max-width: 480px; 
+      margin: 0 auto; 
+      padding: 16px; 
       position: relative;
       z-index: 10;
     }
 
-    .card {
-      background: var(--rock-card);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 20px;
-      border: 1.5px solid var(--rock-border);
-      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    /* CARD STILE CARTOON */
+    .card { 
+      background: var(--cartoon-card); 
+      border-radius: 16px; 
+      padding: 18px; 
+      margin-bottom: 20px; 
+      border: 3px solid var(--cartoon-card-border); 
+      box-shadow: 0 8px 0px rgba(0, 0, 0, 0.35), 0 10px 20px rgba(0,0,0,0.45); 
+      backdrop-filter: blur(6px);
+      position: relative;
     }
 
-    .card-title {
-      font-size: 17px;
+    .card-title { 
+      font-size: 16px; 
       font-weight: 700;
-      color: var(--rock-gold);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
+      color: var(--cartoon-accent-yellow); 
+      margin-bottom: 12px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      text-shadow: 1px 1px 0px #000;
+    }
+
+    .badge { 
+      font-size: 12px; 
+      background: #251342; 
+      color: var(--cartoon-accent-cyan); 
+      padding: 6px 12px; 
+      border-radius: 20px; 
+      border: 2px solid var(--cartoon-accent-cyan);
+      display: inline-flex;
       align-items: center;
-      text-shadow: 1px 1px 3px #000000;
-    }
-
-    .badge {
-      font-size: 11px;
-      background: rgba(0, 0, 0, 0.7);
-      color: var(--rock-cyan);
-      padding: 4px 10px;
-      border-radius: 20px;
-      border: 1px solid var(--rock-cyan);
-      font-weight: 600;
-      text-shadow: none;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: #ffffff;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-      font-weight: 700;
-      text-shadow: 1px 1px 3px #000000;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 12px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1.5px solid var(--rock-border);
-      border-radius: 8px;
-      color: var(--rock-text);
-      font-size: 14px;
-      outline: none;
-      margin-bottom: 14px;
-      font-weight: 500;
-      color-scheme: dark;
-    }
-
-    input[type="date"],
-    input[type="month"] {
-      cursor: pointer;
-      min-height: 44px;
-    }
-
-    input[type="date"]::-webkit-calendar-picker-indicator,
-    input[type="month"]::-webkit-calendar-picker-indicator {
-      cursor: pointer;
-      filter: invert(1) brightness(1.3);
-      width: 20px;
-      height: 20px;
-      opacity: 1;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--rock-red);
-      box-shadow: 0 0 10px rgba(255, 42, 42, 0.6);
-      background: rgba(0, 0, 0, 0.85);
-    }
-
-    .btn {
-      width: 100%;
-      background: linear-gradient(180deg, #ff4d4d 0%, #cc0000 100%);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-      text-transform: uppercase;
-      text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
-    }
-
-    .btn:active {
-      transform: translateY(2px);
-    }
-
-    .btn-excel { background: linear-gradient(180deg, #00f0ff 0%, #0088cc 100%); color: #000; text-shadow: none; font-weight: 700; }
-    .btn-secondary { background: linear-gradient(180deg, #ffc107 0%, #ff8f00 100%); color: #000; text-shadow: none; font-weight: 700; }
-    .btn-pink { background: linear-gradient(180deg, #e040fb 0%, #aa00ff 100%); color: #fff; }
-    .btn-danger { background: linear-gradient(180deg, rgba(60,0,0,0.8) 0%, rgba(20,0,0,0.9) 100%); color: var(--rock-red); border: 1px solid var(--rock-red); }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-      margin-top: 10px;
-    }
-
-    .stat-box {
-      padding: 8px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.6);
-      border: 1.5px solid var(--rock-border);
-    }
-
-    .stat-box.green { border-color: var(--rock-green); color: var(--rock-green); }
-    .stat-box.yellow { border-color: var(--rock-gold); color: var(--rock-gold); }
-    .stat-box.red { border-color: var(--rock-red); color: var(--rock-red); }
-    .stat-box.purple { border-color: var(--rock-purple); color: var(--rock-purple); }
-    .stat-box.orange { border-color: var(--rock-orange); color: var(--rock-orange); }
-
-    .stat-num { font-size: 19px; font-weight: 700; text-shadow: 1px 1px 3px #000; }
-    .stat-desc { font-size: 10px; text-transform: uppercase; font-weight: 600; }
-
-    .total-banner {
-      background: rgba(0, 0, 0, 0.65);
-      color: var(--rock-text);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      border: 2px solid var(--rock-gold);
-      box-shadow: 0 6px 15px rgba(0,0,0,0.6);
-    }
-
-    .total-amount {
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--rock-gold);
-      text-shadow: 1px 1px 3px #000;
-    }
-
-    .mode-switch-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .mode-btn {
-      padding: 9px 8px;
-      border-radius: 8px;
-      border: 1.5px solid var(--rock-border);
-      background: rgba(0, 0, 0, 0.65);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-transform: uppercase;
-      text-align: center;
-    }
-
-    .mode-btn.active {
-      border-color: var(--rock-cyan);
-      background: rgba(0, 240, 255, 0.18);
-      color: var(--rock-cyan);
-    }
-
-    .student-payment-card {
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .mini-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
-      text-align: center;
+      font-weight: 600;
     }
 
-    .mini-stat {
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 6px;
-      padding: 6px 4px;
+    label { 
+      display: block; 
+      font-size: 11px; 
+      color: var(--cartoon-text-muted); 
+      text-transform: uppercase; 
+      letter-spacing: 1px;
+      margin-bottom: 6px; 
+      font-weight: 700;
     }
 
-    .mini-stat b {
-      display: block;
+    input, select { 
+      width: 100%; 
+      padding: 12px; 
+      background: #23113d; 
+      border: 2px solid #62449b; 
+      border-radius: 10px; 
+      color: var(--cartoon-text);
+      font-size: 14px; 
+      outline: none; 
+      margin-bottom: 14px; 
+      font-weight: 500;
+    }
+
+    input:focus, select:focus { 
+      border-color: var(--cartoon-accent-yellow);
+      box-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
+    }
+
+    /* PULSANTI STILE FUMETTO */
+    .btn { 
+      width: 100%; 
+      background: var(--cartoon-btn); 
+      color: #fff; 
       font-size: 15px;
-      color: var(--rock-gold);
-    }
-
-    .mini-stat span {
-      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 14px; 
+      border: 2px solid #fff; 
+      border-radius: 12px; 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 8px; 
+      box-shadow: 0 5px 0 var(--cartoon-btn-shadow), 0 8px 15px rgba(0,0,0,0.3); 
       text-transform: uppercase;
-      color: #dddddd;
+      text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+      transition: all 0.1s ease;
     }
 
-    .month-payment-box {
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid var(--rock-border);
-      border-radius: 8px;
+    .btn:active { 
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--cartoon-btn-shadow), 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--cartoon-btn-shadow);
+    }
+
+    .btn-green { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); --cartoon-btn-shadow: #052e16; }
+    .btn-excel { background: linear-gradient(180deg, #00e5ff 0%, #0088cc 100%); --cartoon-btn-shadow: #004466; }
+    .btn-secondary { background: linear-gradient(180deg, #ffcc00 100%, #ff9900 0%); color: #000; text-shadow: none; --cartoon-btn-shadow: #b36b00; }
+    .btn-pink { background: linear-gradient(180deg, #ff3399 0%, #cc0066 100%); --cartoon-btn-shadow: #800040; }
+    .btn-danger { background: linear-gradient(180deg, #ff3333 0%, #990000 100%); --cartoon-btn-shadow: #660000; }
+
+    /* RIEPILOGO STATS */
+    .grid-3 { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 8px; 
+      text-align: center; 
+      margin-top: 10px; 
+    }
+
+    .stat-box { 
+      padding: 10px 6px; 
+      border-radius: 10px; 
+      background: #23113d;
+      border: 2px solid #62449b; 
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .stat-box:hover {
+      border-color: var(--cartoon-accent-yellow);
+      transform: translateY(-2px);
+    }
+
+    .stat-box.green { border-color: #39ff14; color: #39ff14; }
+    .stat-box.yellow { border-color: #ffcc00; color: #ffcc00; }
+    .stat-box.red { border-color: #ff3333; color: #ff3333; }
+    .stat-box.purple { border-color: #ff3399; color: #ff3399; }
+    .stat-box.orange { border-color: #ff9900; color: #ff9900; }
+
+    .stat-num { font-size: 20px; font-weight: 700; }
+    .stat-desc { font-size: 10px; text-transform: uppercase; margin-top: 2px; font-weight: 600; }
+
+    .total-banner { 
+      background: linear-gradient(135deg, rgba(74, 44, 130, 0.95) 0%, rgba(41, 21, 79, 0.95) 100%); 
+      color: var(--cartoon-text); 
+      border-radius: 14px; 
+      padding: 16px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 20px; 
+      border: 3px solid var(--cartoon-accent-yellow);
+      box-shadow: 0 5px 15px rgba(255, 204, 0, 0.25);
+    }
+
+    .total-amount { 
+      font-size: 26px; 
+      font-weight: 700;
+      color: var(--cartoon-accent-yellow); 
+      text-shadow: 2px 2px 0px #000;
+    }
+
+    /* SEZIONE PAGAMENTI E SALDI */
+    .payment-panel {
+      background: rgba(26, 12, 48, 0.92);
+      border: 2px solid var(--cartoon-accent-cyan);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .unpaid-box {
+      background: rgba(255, 153, 0, 0.12);
+      border: 1.5px dashed var(--cartoon-accent-yellow);
+      border-radius: 10px;
       padding: 10px;
       margin-bottom: 10px;
     }
 
-    .month-payment-box.paid {
-      border-color: var(--rock-green);
+    .unpaid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cartoon-accent-yellow);
+      margin-bottom: 6px;
     }
 
-    nav {
+    .unpaid-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .date-chip {
+      font-size: 11px;
+      background: #23113d;
+      border: 1px solid #62449b;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .payment-item {
+      background: #23113d;
+      border: 1.5px solid #503878;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .payment-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .payment-amount {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cartoon-accent-green);
+      white-space: nowrap;
+    }
+
+    .payment-dates {
+      font-size: 11px;
+      color: var(--cartoon-text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .recover-cost-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ff8080;
+      background: rgba(255, 51, 51, 0.16);
+      border: 1px solid rgba(255, 51, 51, 0.5);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .edit-pay-btn {
+      background: rgba(0, 229, 255, 0.16);
+      border: 1px solid var(--cartoon-accent-cyan);
+      color: var(--cartoon-accent-cyan);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .del-pay-btn {
+      background: rgba(255, 51, 51, 0.18);
+      border: 1px solid #ff3333;
+      color: #ff8080;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .lesson-check-card {
+      background: #23113d;
+      border: 1.5px solid #503878;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .lesson-check-card.selected {
+      border-color: var(--cartoon-accent-yellow);
+      background: rgba(255, 204, 0, 0.12);
+    }
+
+    .lesson-check-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .lesson-check-top input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #ffcc00;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .not-done-toggle {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #ffd6e7;
+    }
+
+    .not-done-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 0;
+      font-size: 11px;
+      color: #ffb3d1;
+    }
+
+    .not-done-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: #ff3399;
+      cursor: pointer;
+    }
+
+    /* MODALI */
+    .modal-backdrop {
       position: fixed;
-      bottom: 0;
+      top: 0;
       left: 0;
       right: 0;
-      background: rgba(0, 0, 0, 0.75);
-      border-top: 2px solid var(--rock-red);
-      padding: 10px 8px;
-      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      z-index: 40;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.7);
-    }
-
-    .nav-container {
-      max-width: 480px;
-      margin: 0 auto;
+      bottom: 0;
+      background: rgba(20, 10, 35, 0.85);
+      z-index: 100;
       display: flex;
-      justify-content: space-around;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(5px);
     }
 
-    .nav-btn {
-      border: 1px solid transparent;
-      background: none;
-      color: #ccc;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: #3a2263;
+      border: 3px solid var(--cartoon-accent-yellow);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      text-shadow: 1px 1px 2px #000;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.8);
     }
 
-    .nav-btn.active {
-      background: rgba(255, 42, 42, 0.25);
-      color: var(--rock-red);
-      border-color: var(--rock-red);
+    .modal-header {
+      padding: 16px;
+      border-bottom: 2px solid #62449b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 2px solid #62449b;
+      background: rgba(26, 12, 48, 0.8);
+      border-radius: 0 0 13px 13px;
+    }
+
+    /* BARRA DI NAVIGAZIONE IN BASSO */
+    nav { 
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      right: 0; 
+      background: rgba(35, 17, 61, 0.96); 
+      border-top: 3px solid var(--cartoon-accent-yellow); 
+      padding: 10px 16px; 
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); 
+      z-index: 40; 
+      box-shadow: 0 -5px 20px rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-container { 
+      max-width: 480px; 
+      margin: 0 auto; 
+      display: flex; 
+      justify-content: space-around; 
+    }
+
+    .nav-btn { 
+      border: 2px solid transparent; 
+      background: none; 
+      color: var(--cartoon-text-muted); 
+      font-size: 12px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      gap: 3px; 
+      padding: 6px 16px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.active { 
+      background: #3a2263; 
+      color: var(--cartoon-accent-yellow);
+      border-color: var(--cartoon-accent-yellow);
     }
 
     .hidden { display: none; }
 
-    #toast {
-      position: fixed;
-      top: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--rock-red);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 30px;
-      font-size: 13px;
+    #toast { 
+      position: fixed; 
+      top: 70px; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      background: var(--cartoon-accent-yellow); 
+      color: #000; 
+      padding: 10px 22px; 
+      border-radius: 30px; 
+      font-size: 13px; 
       font-weight: 700;
-      box-shadow: 0 0 15px rgba(255,42,42,0.8);
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-      z-index: 50;
+      box-shadow: 0 4px 15px rgba(255,204,0,0.5);
+      opacity: 0; 
+      transition: opacity 0.3s; 
+      pointer-events: none; 
+      z-index: 120; 
     }
 
     #toast.show { opacity: 1; }
 
     .date-ctrl { display: flex; gap: 8px; align-items: center; }
-    .date-ctrl button {
-      background: rgba(0, 0, 0, 0.65);
-      color: var(--rock-red);
-      border: 1.5px solid var(--rock-red);
-      border-radius: 8px;
-      width: 44px;
-      height: 44px;
-      font-size: 16px;
-      cursor: pointer;
+    .date-ctrl button { 
+      background: #23113d; 
+      color: var(--cartoon-accent-yellow);
+      border: 2px solid #62449b; 
+      border-radius: 10px; 
+      width: 42px; 
+      height: 42px; 
+      font-size: 16px; 
+      cursor: pointer; 
       font-weight: bold;
-      flex-shrink: 0;
     }
 
     .date-ctrl button:active {
-      background: var(--rock-red);
-      color: #fff;
+      background: var(--cartoon-accent-yellow);
+      color: #000;
     }
   </style>
 </head>
 <body>
 
-  <div class="musical-bg-decor">
-    <span>🥁</span><span>🎸</span><span>🎵</span><span>🎶</span><span>🥁</span><span>🎸</span>
-    <span>🎵</span><span>🎶</span><span>🥁</span><span>🎸</span><span>🎵</span><span>🎶</span>
-    <span>🥁</span><span>🎸</span><span>🎵</span><span>🎶</span><span>🥁</span><span>🎸</span>
-  </div>
-
   <header>
     <div>
-      <h1>🥁 Lezioni Musica 🎸</h1>
+      <h1>🎸 Lezioni Musica 🥁</h1>
       <p>Registro & Contabilità</p>
     </div>
-    <button onclick="switchTab('options')" style="background:rgba(0,0,0,0.65); color:var(--rock-gold); border:1.5px solid var(--rock-gold); border-radius:50%; width:38px; height:38px; font-size:16px; cursor:pointer;">⚙️</button>
+    <button onclick="switchTab('options')" style="background:#23113d; color:var(--cartoon-accent-yellow); border:2px solid #62449b; border-radius:50%; width:38px; height:38px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">⚙️</button>
   </header>
 
   <div id="toast">Salvato con successo!</div>
+
+  <!-- MODALE DETTAGLIO CLICCATO -->
+  <div id="detail-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size:16px; color:var(--cartoon-accent-yellow); font-weight:700;">Dettaglio</h3>
+        <button onclick="closeModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-body" id="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- MODALE REGISTRA / MODIFICA PAGAMENTO -->
+  <div id="payment-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="pay-modal-title" style="font-size:16px; color:var(--cartoon-accent-yellow); font-weight:700;">Registra Pagamento</h3>
+        <button onclick="closePaymentModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1;">
+            <label>Data Pagamento</label>
+            <input type="date" id="pay-date" style="margin-bottom:10px;">
+          </div>
+          <div style="flex:1;">
+            <label>Mese Riepilogo</label>
+            <input type="month" id="pay-month" style="margin-bottom:10px;">
+          </div>
+        </div>
+
+        <label>Nota / Riferimento (opzionale)</label>
+        <input type="text" id="pay-note" placeholder="Es. Pacchetto 4 lezioni nov/dic, bonifico..." style="margin-bottom:12px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <label style="margin-bottom:0; color:var(--cartoon-accent-cyan);">Solo Lezioni Fatte da Saldare</label>
+          <button type="button" onclick="selectNextNUnpaid(4)" style="background:#23113d; color:var(--cartoon-accent-yellow); border:1px solid var(--cartoon-accent-yellow); border-radius:8px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">+4 prossime</button>
+        </div>
+
+        <div id="pay-lessons-checklist"></div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span id="pay-selected-summary" style="font-size:12px; color:#e2d9f3; font-weight:600;">0 lezioni selezionate</span>
+          <span id="pay-calc-amount" style="font-size:20px; font-weight:700; color:var(--cartoon-accent-green);">€ 0,00</span>
+        </div>
+        <div id="pay-recover-summary" style="font-size:11px; color:#ff8080; font-weight:700; margin-bottom:10px; min-height:15px;"></div>
+        <button type="button" onclick="confirmPayment()" class="btn btn-green">
+          ✅ CONFERMA PAGAMENTO
+        </button>
+      </div>
+    </div>
+  </div>
 
   <main>
 
     <!-- TAB 1: REGISTRO GIORNALIERO -->
     <section id="tab-register">
-
+      
       <div class="card">
-        <label>Seleziona Data (Tocca per aprire il calendario)</label>
+        <label>Seleziona Data Lezione</label>
         <div class="date-ctrl">
-          <button type="button" onclick="changeDate(-1)" title="Giorno precedente">❮</button>
-          <input type="date" id="selected-date" onclick="openNativePicker(this)" onchange="loadDateData()" style="margin-bottom:0; text-align:center;">
-          <button type="button" onclick="changeDate(1)" title="Giorno successivo">❯</button>
+          <button onclick="changeDate(-1)">❮</button>
+          <input type="date" id="selected-date" onchange="loadDateData()" style="margin-bottom:0; text-align:center;">
+          <button onclick="changeDate(1)">❯</button>
         </div>
       </div>
 
@@ -474,8 +663,8 @@
           <option value="student_absent">🟠 Assenza Alunno</option>
         </select>
 
-        <label>Note</label>
-        <input type="text" id="child1-note" placeholder="Note facoltative...">
+        <label>Nota / Argomento Batteria</label>
+        <input type="text" id="child1-note" placeholder="Es. Esercizio sui rudimenti, groove...">
 
         <button onclick="saveChildData(1)" class="btn">
           💾 SALVA <span id="child1-btn-name">BAMBINO 1</span>
@@ -499,8 +688,8 @@
           <option value="student_absent">🟠 Assenza Alunno</option>
         </select>
 
-        <label>Note</label>
-        <input type="text" id="child2-note" placeholder="Note facoltative...">
+        <label>Nota / Argomento Chitarra</label>
+        <input type="text" id="child2-note" placeholder="Es. Accordi in barré, assolo...">
 
         <button onclick="saveChildData(2)" class="btn">
           💾 SALVA <span id="child2-btn-name">BAMBINO 2</span>
@@ -509,115 +698,169 @@
 
     </section>
 
-    <!-- TAB 2: RIEPILOGO MENSILE E CONTO -->
+    <!-- TAB 2: RIEPILOGO PAGAMENTI E LEZIONI -->
     <section id="tab-summary" class="hidden">
-
+      
+      <!-- FILTRO MESE PER I PAGAMENTI -->
       <div class="card">
-        <label>Mese & Anno (Tocca per scegliere dal calendario)</label>
-        <div class="date-ctrl">
-          <button type="button" onclick="changeMonth('summary-month', -1, renderSummary)" title="Mese precedente">❮</button>
-          <input type="month" id="summary-month" onclick="openNativePicker(this)" onchange="renderSummary()" style="margin-bottom:0; text-align:center;">
-          <button type="button" onclick="changeMonth('summary-month', 1, renderSummary)" title="Mese successivo">❯</button>
-        </div>
+        <label>Mese Pagamenti Visualizzato</label>
+        <input type="month" id="summary-month" onchange="renderSummary()" style="margin-bottom:0;">
       </div>
 
-      <!-- Report Bambino 1 -->
+      <!-- BAMBINO 1 -->
       <div class="card">
         <div class="card-title">
           <div>
             <div id="summary-child1-name">Bambino 1</div>
-            <div id="summary-child1-sub" style="font-size:11px; color:#ffffff; text-shadow:1px 1px 2px #000;">🥁 Batteria • € 22,50/lez.</div>
+            <div id="summary-child1-sub" style="font-size:11px; color:#d0c2f0;">🥁 Batteria • € 22,50/lez.</div>
           </div>
-          <span id="summary-child1-price-total" style="font-size:22px; font-weight:700; color:var(--rock-gold);">€ 0,00</span>
+          <span id="summary-child1-paid-month" style="font-size:20px; font-weight:700; color:var(--cartoon-accent-green);">€ 0,00</span>
         </div>
 
         <div class="grid-3">
-          <div class="stat-box green">
+          <div class="stat-box green" onclick="openDetail(1, 'done')">
             <div class="stat-num" id="c1-done">0</div>
-            <div class="stat-desc">Fatte</div>
+            <div class="stat-desc">Fatte (Mese)</div>
           </div>
-          <div class="stat-box yellow">
+          <div class="stat-box yellow" onclick="openDetail(1, 'recover')">
             <div class="stat-num" id="c1-recover">0</div>
             <div class="stat-desc">Recupero</div>
           </div>
-          <div class="stat-box red">
+          <div class="stat-box red" onclick="openDetail(1, 'paid_not_done')">
             <div class="stat-num" id="c1-paid-not-done">0</div>
             <div class="stat-desc">Pagate N.F.</div>
           </div>
         </div>
         <div class="grid-3" style="grid-template-columns: 1fr 1fr; margin-top: 6px;">
-          <div class="stat-box purple">
+          <div class="stat-box purple" onclick="openDetail(1, 'maestro_absent')">
             <div class="stat-num" id="c1-maestro-absent">0</div>
             <div class="stat-desc">Ass. Maestro</div>
           </div>
-          <div class="stat-box orange">
+          <div class="stat-box orange" onclick="openDetail(1, 'student_absent')">
             <div class="stat-num" id="c1-student-absent">0</div>
             <div class="stat-desc">Ass. Alunno</div>
           </div>
         </div>
+
+        <div class="payment-panel">
+          <div class="unpaid-box">
+            <div class="unpaid-header">
+              <span id="c1-unpaid-title">⏳ Lezioni fatte da saldare: 0 (€ 0,00)</span>
+              <button type="button" onclick="openPaymentModal(1)" class="btn btn-green btn-sm">💳 Paga Lezioni</button>
+            </div>
+            <div id="c1-unpaid-chips" class="unpaid-chips"></div>
+          </div>
+
+          <label style="margin-bottom:4px; color:var(--cartoon-accent-cyan);">Pagamenti Registrati nel Mese</label>
+          <div id="c1-month-payments"></div>
+        </div>
       </div>
 
-      <!-- Report Bambino 2 -->
+      <!-- BAMBINO 2 -->
       <div class="card">
         <div class="card-title">
           <div>
             <div id="summary-child2-name">Bambino 2</div>
-            <div id="summary-child2-sub" style="font-size:11px; color:#ffffff; text-shadow:1px 1px 2px #000;">🎸 Chitarra • € 20,00/lez.</div>
+            <div id="summary-child2-sub" style="font-size:11px; color:#d0c2f0;">🎸 Chitarra • € 20,00/lez.</div>
           </div>
-          <span id="summary-child2-price-total" style="font-size:22px; font-weight:700; color:var(--rock-gold);">€ 0,00</span>
+          <span id="summary-child2-paid-month" style="font-size:20px; font-weight:700; color:var(--cartoon-accent-green);">€ 0,00</span>
         </div>
 
         <div class="grid-3">
-          <div class="stat-box green">
+          <div class="stat-box green" onclick="openDetail(2, 'done')">
             <div class="stat-num" id="c2-done">0</div>
-            <div class="stat-desc">Fatte</div>
+            <div class="stat-desc">Fatte (Mese)</div>
           </div>
-          <div class="stat-box yellow">
+          <div class="stat-box yellow" onclick="openDetail(2, 'recover')">
             <div class="stat-num" id="c2-recover">0</div>
             <div class="stat-desc">Recupero</div>
           </div>
-          <div class="stat-box red">
+          <div class="stat-box red" onclick="openDetail(2, 'paid_not_done')">
             <div class="stat-num" id="c2-paid-not-done">0</div>
             <div class="stat-desc">Pagate N.F.</div>
           </div>
         </div>
         <div class="grid-3" style="grid-template-columns: 1fr 1fr; margin-top: 6px;">
-          <div class="stat-box purple">
+          <div class="stat-box purple" onclick="openDetail(2, 'maestro_absent')">
             <div class="stat-num" id="c2-maestro-absent">0</div>
             <div class="stat-desc">Ass. Maestro</div>
           </div>
-          <div class="stat-box orange">
+          <div class="stat-box orange" onclick="openDetail(2, 'student_absent')">
             <div class="stat-num" id="c2-student-absent">0</div>
             <div class="stat-desc">Ass. Alunno</div>
           </div>
+        </div>
+
+        <div class="payment-panel">
+          <div class="unpaid-box">
+            <div class="unpaid-header">
+              <span id="c2-unpaid-title">⏳ Lezioni fatte da saldare: 0 (€ 0,00)</span>
+              <button type="button" onclick="openPaymentModal(2)" class="btn btn-green btn-sm">💳 Paga Lezioni</button>
+            </div>
+            <div id="c2-unpaid-chips" class="unpaid-chips"></div>
+          </div>
+
+          <label style="margin-bottom:4px; color:var(--cartoon-accent-cyan);">Pagamenti Registrati nel Mese</label>
+          <div id="c2-month-payments"></div>
         </div>
       </div>
 
       <div class="total-banner">
         <div>
-          <div style="font-size:11px; text-transform:uppercase; font-weight:700; text-shadow:1px 1px 2px #000;">Totale Mese</div>
-          <div style="font-size:10px; opacity:0.9; text-shadow:1px 1px 2px #000;">Somma lezioni fatte e pagate</div>
+          <div style="font-size:11px; text-transform:uppercase; font-weight:700;">Totale Pagato nel Mese</div>
+          <div id="month-unpaid-summary" style="font-size:11px; color:var(--cartoon-accent-yellow); margin-top:2px;">Lezioni fatte da saldare: € 0,00</div>
         </div>
         <div id="grand-total-price" class="total-amount">€ 0,00</div>
       </div>
 
-      <div class="card">
-        <label>Dettaglio Giornaliero</label>
-        <div id="monthly-history-list" style="max-height:200px; overflow-y:auto; font-size:13px;"></div>
+      <!-- STORICO COMPLETO DI TUTTI I PAGAMENTI -->
+      <div class="card" style="border-color: var(--cartoon-accent-cyan);">
+        <div class="card-title" style="color: var(--cartoon-accent-cyan);">🧾 Storico Completo Pagamenti</div>
+        <p style="font-size:11px; color:#d0c2f0; margin-bottom:10px;">Tutti i pagamenti salvati, incluse le lezioni a cavallo di mesi diversi e gli eventuali costi da recuperare.</p>
+        <div id="all-payments-history" style="max-height:240px; overflow-y:auto; font-size:12px;"></div>
       </div>
 
-    </section>
+      <!-- RIEPILOGO GENERALE STORICO LEZIONI (CLICCABILE) -->
+      <div class="card" style="border-color: var(--cartoon-accent-yellow); margin-top: 20px;">
+        <div class="card-title" style="color: var(--cartoon-accent-yellow);">🎸 Riepilogo Generale Storico Lezioni</div>
+        <p style="font-size: 11px; color: #d0c2f0; margin-bottom: 12px;">Clicca su un riquadro per vedere l'elenco completo dei dettagli con note.</p>
+        
+        <div style="margin-bottom: 10px;">
+          <span id="alltime-c1-name" style="font-weight: 700; color: var(--cartoon-accent-yellow);">Bambino 1</span>
+          <div class="grid-3" style="margin-top: 4px;">
+            <div class="stat-box green" onclick="openDetail(1, 'done')"><div class="stat-num" id="all-c1-done">0</div><div class="stat-desc">Fatte</div></div>
+            <div class="stat-box yellow" onclick="openDetail(1, 'recover')"><div class="stat-num" id="all-c1-recover">0</div><div class="stat-desc">Recupero</div></div>
+            <div class="stat-box red" onclick="openDetail(1, 'paid_not_done')"><div class="stat-num" id="all-c1-paid">0</div><div class="stat-desc">Pagate N.F.</div></div>
+          </div>
+          <div class="grid-3" style="grid-template-columns: 1fr 1fr; margin-top: 6px;">
+            <div class="stat-box purple" onclick="openDetail(1, 'maestro_absent')"><div class="stat-num" id="all-c1-maestro">0</div><div class="stat-desc">Ass. Maestro</div></div>
+            <div class="stat-box orange" onclick="openDetail(1, 'student_absent')"><div class="stat-num" id="all-c1-student">0</div><div class="stat-desc">Ass. Alunno</div></div>
+          </div>
+        </div>
 
-    <!-- TAB 4: RIEPILOGO PAGAMENTI OGNI 4 LEZIONI / MESE PER SINGOLO ALUNNO -->
-    <section id="tab-blocks" class="hidden">
+        <div style="margin-top: 14px;">
+          <span id="alltime-c2-name" style="font-weight: 700; color: var(--cartoon-accent-yellow);">Bambino 2</span>
+          <div class="grid-3" style="margin-top: 4px;">
+            <div class="stat-box green" onclick="openDetail(2, 'done')"><div class="stat-num" id="all-c2-done">0</div><div class="stat-desc">Fatte</div></div>
+            <div class="stat-box yellow" onclick="openDetail(2, 'recover')"><div class="stat-num" id="all-c2-recover">0</div><div class="stat-desc">Recupero</div></div>
+            <div class="stat-box red" onclick="openDetail(2, 'paid_not_done')"><div class="stat-num" id="all-c2-paid">0</div><div class="stat-desc">Pagate N.F.</div></div>
+          </div>
+          <div class="grid-3" style="grid-template-columns: 1fr 1fr; margin-top: 6px;">
+            <div class="stat-box purple" onclick="openDetail(2, 'maestro_absent')"><div class="stat-num" id="all-c2-maestro">0</div><div class="stat-desc">Ass. Maestro</div></div>
+            <div class="stat-box orange" onclick="openDetail(2, 'student_absent')"><div class="stat-num" id="all-c2-student">0</div><div class="stat-desc">Ass. Alunno</div></div>
+          </div>
+        </div>
 
+        <div style="margin-top: 16px; background: #23113d; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 2px solid var(--cartoon-accent-yellow);">
+          <div style="font-size: 11px; text-transform: uppercase; font-weight: 700;">Totale Complessivo Pagato</div>
+          <div id="alltime-grand-total" style="font-size: 22px; font-weight: 700; color: var(--cartoon-accent-green);">€ 0,00</div>
+        </div>
+      </div>
+
+      <!-- Dettaglio Giornaliero Mensile -->
       <div class="card">
-        <div class="card-title">Riepilogo Pagamenti & Lezioni</div>
-        <p style="font-size:11px; color:#ffffff; margin-bottom:12px; text-shadow:1px 1px 2px #000;">
-          Scegli il metodo di pagamento per <b>ciascun alunno</b>: a <b>blocchi da 4 lezioni</b> oppure a <b>lezioni del mese</b>.
-        </p>
-
-        <div id="blocks-container"></div>
+        <label>Dettaglio Giornaliero (Mese Corrente)</label>
+        <div id="monthly-history-list" style="max-height:200px; overflow-y:auto; font-size:13px;"></div>
       </div>
 
     </section>
@@ -625,48 +868,26 @@
     <!-- TAB 3: OPZIONI / CONFIGURAZIONE -->
     <section id="tab-options" class="hidden">
       <div class="card">
-        <div class="card-title" style="border-bottom:1.5px solid var(--rock-border); padding-bottom:8px;">Configurazione Bambini & Prezzi</div>
+        <div class="card-title" style="border-bottom:2px solid #62449b; padding-bottom:8px;">Configurazione Bambini & Prezzi</div>
 
         <div style="margin-top:12px;">
           <label>Nome Bambino 1</label>
           <input type="text" id="cfg-child1-name">
           <div style="display:flex; gap:8px;">
-            <div style="flex:1;">
-              <label>Strumento</label>
-              <input type="text" id="cfg-child1-instr">
-            </div>
-            <div style="flex:1;">
-              <label>Prezzo/Lez. (€)</label>
-              <input type="number" step="0.50" id="cfg-child1-price">
-            </div>
+            <div style="flex:1;"><label>Strumento</label><input type="text" id="cfg-child1-instr"></div>
+            <div style="flex:1;"><label>Prezzo/Lez. (€)</label><input type="number" step="0.50" id="cfg-child1-price"></div>
           </div>
-          <label>Metodo Pagamento Predefinito</label>
-          <select id="cfg-child1-mode">
-            <option value="4_lessons">📦 Ogni 4 Lezioni</option>
-            <option value="month_lessons">📅 Lezioni Mese</option>
-          </select>
         </div>
 
-        <hr style="border:none; border-top:1px dashed var(--rock-border); margin:12px 0;">
+        <hr style="border:none; border-top:2px dashed #62449b; margin:12px 0;">
 
         <div>
           <label>Nome Bambino 2</label>
           <input type="text" id="cfg-child2-name">
           <div style="display:flex; gap:8px;">
-            <div style="flex:1;">
-              <label>Strumento</label>
-              <input type="text" id="cfg-child2-instr">
-            </div>
-            <div style="flex:1;">
-              <label>Prezzo/Lez. (€)</label>
-              <input type="number" step="0.50" id="cfg-child2-price">
-            </div>
+            <div style="flex:1;"><label>Strumento</label><input type="text" id="cfg-child2-instr"></div>
+            <div style="flex:1;"><label>Prezzo/Lez. (€)</label><input type="number" step="0.50" id="cfg-child2-price"></div>
           </div>
-          <label>Metodo Pagamento Predefinito</label>
-          <select id="cfg-child2-mode">
-            <option value="4_lessons">📦 Ogni 4 Lezioni</option>
-            <option value="month_lessons">📅 Lezioni Mese</option>
-          </select>
         </div>
 
         <button onclick="saveSettings()" class="btn" style="margin-top:8px;">
@@ -676,8 +897,8 @@
 
       <div class="card">
         <label>Esportazione & Backup Dati</label>
-        <p style="font-size:11px; margin-bottom:12px; color:#ffffff; text-shadow:1px 1px 2px #000;">Esporta i dati in formato Excel o trasferisci il backup su altri dispositivi.</p>
-
+        <p style="font-size:11px; margin-bottom:12px; color:#d0c2f0;">Esporta lezioni e pagamenti in Excel o salva un backup completo.</p>
+        
         <button onclick="exportToExcel()" class="btn btn-excel" style="margin-bottom:10px;">
           📊 ESPORTA IN EXCEL (.XLSX)
         </button>
@@ -709,10 +930,6 @@
         <span style="font-size:16px;">📊</span>
         <span>RIEPILOGO</span>
       </button>
-      <button onclick="switchTab('blocks')" id="nav-blocks" class="nav-btn">
-        <span style="font-size:16px;">💰</span>
-        <span>PAGAMENTI</span>
-      </button>
       <button onclick="switchTab('options')" id="nav-options" class="nav-btn">
         <span style="font-size:16px;">⚙️</span>
         <span>OPZIONI</span>
@@ -727,53 +944,15 @@
     };
 
     let entries = JSON.parse(localStorage.getItem('music_app_entries')) || {};
-    let blockPayments = JSON.parse(localStorage.getItem('music_app_block_payments') || '{}');
-    let monthPayments = JSON.parse(localStorage.getItem('music_app_month_payments') || '{}');
+    let payments = JSON.parse(localStorage.getItem('music_app_payments')) || [];
 
-    const legacyMode = localStorage.getItem('music_app_blocks_mode') || '4_lessons';
-    let childBillingModes = JSON.parse(localStorage.getItem('music_app_child_billing_modes') || 'null') || {
-      child1: legacyMode,
-      child2: legacyMode
-    };
-    let childSelectedMonths = JSON.parse(localStorage.getItem('music_app_child_selected_months') || '{}');
-
-    function openNativePicker(input) {
-      if (input && typeof input.showPicker === 'function') {
-        try {
-          input.showPicker();
-        } catch (e) {}
-      }
-    }
-
-    function formatLocalDate(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseLocalDate(dateStr) {
-      if (!dateStr) return new Date();
-      const [y, m, d] = dateStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function getChildSelectedMonth(childKey) {
-      if (!childSelectedMonths[childKey]) {
-        childSelectedMonths[childKey] =
-          document.getElementById('summary-month')?.value || formatLocalDate(new Date()).substring(0, 7);
-      }
-      return childSelectedMonths[childKey];
-    }
+    let activePaymentChildNum = 1;
+    let editingPaymentId = null;
 
     document.addEventListener("DOMContentLoaded", () => {
-      const today = formatLocalDate(new Date());
-      const currentMonth = today.substring(0, 7);
+      const today = new Date().toISOString().split('T')[0];
       document.getElementById('selected-date').value = today;
-      document.getElementById('summary-month').value = currentMonth;
-
-      if (!childSelectedMonths.child1) childSelectedMonths.child1 = currentMonth;
-      if (!childSelectedMonths.child2) childSelectedMonths.child2 = currentMonth;
+      document.getElementById('summary-month').value = today.substring(0, 7);
 
       applyConfig();
       loadDateData();
@@ -795,29 +974,6 @@
       if (activeNav) activeNav.classList.add('active');
 
       if (tabId === 'summary') renderSummary();
-      if (tabId === 'blocks') renderBlocks();
-    }
-
-    function setChildBillingMode(childKey, mode) {
-      childBillingModes[childKey] = mode;
-      localStorage.setItem('music_app_child_billing_modes', JSON.stringify(childBillingModes));
-      applyConfig();
-      renderBlocks();
-    }
-
-    function setChildMonthValue(childKey, monthVal) {
-      if (!monthVal) return;
-      childSelectedMonths[childKey] = monthVal;
-      localStorage.setItem('music_app_child_selected_months', JSON.stringify(childSelectedMonths));
-      renderBlocks();
-    }
-
-    function changeChildMonth(childKey, delta) {
-      const val = getChildSelectedMonth(childKey);
-      const [y, m] = val.split('-').map(Number);
-      const next = new Date(y, m - 1 + delta, 1);
-      const nextStr = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
-      setChildMonthValue(childKey, nextStr);
     }
 
     function applyConfig() {
@@ -832,29 +988,18 @@
       document.getElementById('cfg-child1-name').value = config.child1.name;
       document.getElementById('cfg-child1-instr').value = config.child1.instrument;
       document.getElementById('cfg-child1-price').value = config.child1.price;
-      document.getElementById('cfg-child1-mode').value = childBillingModes.child1 || '4_lessons';
 
       document.getElementById('cfg-child2-name').value = config.child2.name;
       document.getElementById('cfg-child2-instr').value = config.child2.instrument;
       document.getElementById('cfg-child2-price').value = config.child2.price;
-      document.getElementById('cfg-child2-mode').value = childBillingModes.child2 || '4_lessons';
     }
 
     function changeDate(delta) {
       const dateInput = document.getElementById('selected-date');
-      const curr = parseLocalDate(dateInput.value);
+      const curr = new Date(dateInput.value || new Date());
       curr.setDate(curr.getDate() + delta);
-      dateInput.value = formatLocalDate(curr);
+      dateInput.value = curr.toISOString().split('T')[0];
       loadDateData();
-    }
-
-    function changeMonth(inputId, delta, callback) {
-      const monthInput = document.getElementById(inputId);
-      const val = monthInput.value || formatLocalDate(new Date()).substring(0, 7);
-      const [y, m] = val.split('-').map(Number);
-      const next = new Date(y, m - 1 + delta, 1);
-      monthInput.value = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
-      if (typeof callback === 'function') callback();
     }
 
     function loadDateData() {
@@ -884,25 +1029,272 @@
       showToast("Salvataggio completato!");
     }
 
+    function getPaidDatesSet(childNum, excludePaymentId = null) {
+      const set = new Set();
+      payments.forEach(p => {
+        if (excludePaymentId && p.id === excludePaymentId) return;
+        if (p.childNum === childNum && Array.isArray(p.lessonDates)) {
+          p.lessonDates.forEach(d => set.add(d));
+        }
+      });
+      return set;
+    }
+
+    // Restituisce SOLO le lezioni FATTE (status === 'done') non ancora saldate (anche di mesi diversi).
+    // Se si modifica un pagamento esistente, include anche le date già presenti in quel pagamento.
+    function getAvailableDoneLessonsForPayment(childNum, existingPayment = null) {
+      const childKey = `child${childNum}`;
+      const paidSetOther = getPaidDatesSet(childNum, existingPayment ? existingPayment.id : null);
+      const existingDates = new Set(existingPayment && Array.isArray(existingPayment.lessonDates) ? existingPayment.lessonDates : []);
+      const existingNotDone = new Set(existingPayment && Array.isArray(existingPayment.paidNotDoneDates) ? existingPayment.paidNotDoneDates : []);
+      const list = [];
+
+      Object.keys(entries).sort().forEach(date => {
+        const data = entries[date]?.[childKey];
+        const isDone = data && data.status === 'done';
+        if (!isDone && !existingDates.has(date)) return;
+        if (paidSetOther.has(date)) return;
+
+        list.push({
+          date,
+          formattedDate: date.split('-').reverse().join('/'),
+          month: date.substring(0, 7),
+          status: data?.status || 'done',
+          note: data?.note || '',
+          alreadyInThisPayment: existingDates.has(date),
+          initiallyNotDone: existingNotDone.has(date)
+        });
+      });
+
+      return list;
+    }
+
+    function getUnpaidDoneLessons(childNum) {
+      return getAvailableDoneLessonsForPayment(childNum, null);
+    }
+
+    function openPaymentModal(childNum, paymentId = null) {
+      const existingPayment = paymentId ? payments.find(p => p.id === paymentId) : null;
+      editingPaymentId = existingPayment ? existingPayment.id : null;
+      activePaymentChildNum = existingPayment ? existingPayment.childNum : childNum;
+
+      const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
+      const today = new Date().toISOString().split('T')[0];
+      const selectedMonth = document.getElementById('summary-month').value || today.substring(0, 7);
+
+      document.getElementById('pay-modal-title').innerText = existingPayment
+        ? `✏️ Modifica Pagamento - ${childCfg.name}`
+        : `💳 Pagamento - ${childCfg.name}`;
+
+      document.getElementById('pay-date').value = existingPayment?.payDate || today;
+      document.getElementById('pay-month').value = existingPayment?.month || selectedMonth;
+      document.getElementById('pay-note').value = existingPayment?.note || '';
+
+      const availableDone = getAvailableDoneLessonsForPayment(activePaymentChildNum, existingPayment);
+      const checklistEl = document.getElementById('pay-lessons-checklist');
+
+      if (!availableDone.length) {
+        checklistEl.innerHTML = `<div style="color:#d0c2f0; font-style:italic; padding:8px 0;">Nessuna lezione fatta disponibile da saldare per ${childCfg.name}.</div>`;
+      } else {
+        const preselectCount = existingPayment ? 0 : Math.min(4, availableDone.length);
+        checklistEl.innerHTML = availableDone.map((item, idx) => {
+          const checked = existingPayment ? item.alreadyInThisPayment : (idx < preselectCount);
+          const notDoneChecked = existingPayment ? (checked && item.initiallyNotDone) : false;
+          const noteStr = item.note ? ` • <em>${item.note}</em>` : '';
+          return `<div class="lesson-check-card ${checked ? 'selected' : ''}" id="pay-row-${idx}">
+            <label class="lesson-check-top" style="margin:0; text-transform:none; letter-spacing:0;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" class="pay-lesson-cb" data-date="${item.date}" ${checked ? 'checked' : ''} onchange="updatePaymentCalc()">
+                <div>
+                  <strong>${item.formattedDate}</strong> (${item.month})<br>
+                  <span style="font-size:11px; color:#d0c2f0;">🟢 Fatta${noteStr}</span>
+                </div>
+              </div>
+              <span style="font-weight:700; color:var(--cartoon-accent-yellow);">€ ${childCfg.price.toFixed(2)}</span>
+            </label>
+            <div class="not-done-toggle">
+              <label class="not-done-label">
+                <input type="checkbox" class="pay-not-done-cb" data-date="${item.date}" ${notDoneChecked ? 'checked' : ''} onchange="updatePaymentCalc()">
+                <span>Pagata ma non fatta</span>
+              </label>
+              <span id="pay-recover-tag-${idx}" style="font-weight:700; color:#ff8080;"></span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      updatePaymentCalc();
+      document.getElementById('payment-modal').classList.add('show');
+    }
+
+    function selectNextNUnpaid(n) {
+      const cbs = Array.from(document.querySelectorAll('.pay-lesson-cb'));
+      let selected = 0;
+      cbs.forEach((cb, idx) => {
+        const shouldCheck = selected < n;
+        cb.checked = shouldCheck;
+        if (shouldCheck) selected++;
+        const row = document.getElementById(`pay-row-${idx}`);
+        if (row) row.classList.toggle('selected', shouldCheck);
+      });
+      updatePaymentCalc();
+    }
+
+    function updatePaymentCalc() {
+      const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
+      const cbs = Array.from(document.querySelectorAll('.pay-lesson-cb'));
+      const notDoneCbs = Array.from(document.querySelectorAll('.pay-not-done-cb'));
+
+      let count = 0;
+      let notDoneCount = 0;
+
+      cbs.forEach((cb, idx) => {
+        const ndCb = notDoneCbs[idx];
+        const tagEl = document.getElementById(`pay-recover-tag-${idx}`);
+        const row = document.getElementById(`pay-row-${idx}`);
+
+        if (!cb.checked && ndCb) {
+          ndCb.checked = false;
+        }
+
+        const isNotDone = !!(cb.checked && ndCb && ndCb.checked);
+        if (cb.checked) {
+          count++;
+          if (isNotDone) notDoneCount++;
+        }
+
+        if (row) row.classList.toggle('selected', cb.checked);
+        if (tagEl) {
+          tagEl.innerText = isNotDone ? `Costo da recuperare: € ${childCfg.price.toFixed(2)}` : '';
+        }
+      });
+
+      const total = count * childCfg.price;
+      const recoverTotal = notDoneCount * childCfg.price;
+
+      document.getElementById('pay-selected-summary').innerText =
+        `${count} ${count === 1 ? 'lezione selezionata' : 'lezioni selezionate'} × € ${childCfg.price.toFixed(2)}`;
+      document.getElementById('pay-calc-amount').innerText = `€ ${total.toFixed(2)}`;
+      document.getElementById('pay-recover-summary').innerText = notDoneCount > 0
+        ? `⚠️ Pagate ma non fatte: ${notDoneCount} • Costo da recuperare: € ${recoverTotal.toFixed(2)}`
+        : '';
+    }
+
+    function closePaymentModal() {
+      editingPaymentId = null;
+      document.getElementById('payment-modal').classList.remove('show');
+    }
+
+    function confirmPayment() {
+      const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
+      const cbs = Array.from(document.querySelectorAll('.pay-lesson-cb'));
+      const notDoneCbs = Array.from(document.querySelectorAll('.pay-not-done-cb'));
+
+      const selectedDates = [];
+      const paidNotDoneDates = [];
+
+      cbs.forEach((cb, idx) => {
+        if (cb.checked) {
+          const d = cb.getAttribute('data-date');
+          selectedDates.push(d);
+          if (notDoneCbs[idx] && notDoneCbs[idx].checked) {
+            paidNotDoneDates.push(d);
+          }
+        }
+      });
+
+      if (!selectedDates.length) {
+        alert("Seleziona almeno una lezione fatta da saldare.");
+        return;
+      }
+
+      const payDate = document.getElementById('pay-date').value || new Date().toISOString().split('T')[0];
+      const payMonth = document.getElementById('pay-month').value || payDate.substring(0, 7);
+      const payNote = (document.getElementById('pay-note').value || '').trim();
+      const amount = selectedDates.length * childCfg.price;
+      const recoverCost = paidNotDoneDates.length * childCfg.price;
+
+      const payload = {
+        id: editingPaymentId || ('pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        childNum: activePaymentChildNum,
+        payDate,
+        month: payMonth,
+        lessonDates: selectedDates.sort(),
+        paidNotDoneDates: paidNotDoneDates.sort(),
+        recoverCost,
+        unitPrice: childCfg.price,
+        amount,
+        note: payNote
+      };
+
+      if (editingPaymentId) {
+        payments = payments.map(p => p.id === editingPaymentId ? payload : p);
+      } else {
+        payments.push(payload);
+      }
+
+      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      closePaymentModal();
+      renderSummary();
+      showToast(editingPaymentId ? "Pagamento aggiornato!" : `Pagamento di € ${amount.toFixed(2)} salvato!`);
+    }
+
+    function deletePayment(paymentId) {
+      if (!confirm("Vuoi eliminare questo pagamento? Le relative lezioni torneranno tra quelle da saldare.")) return;
+      payments = payments.filter(p => p.id !== paymentId);
+      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      renderSummary();
+      showToast("Pagamento eliminato.");
+    }
+
+    function getPaymentRecoverCost(p, childNum) {
+      if (typeof p.recoverCost === 'number') return p.recoverCost;
+      const ndCount = Array.isArray(p.paidNotDoneDates) ? p.paidNotDoneDates.length : 0;
+      const price = typeof p.unitPrice === 'number'
+        ? p.unitPrice
+        : (childNum === 1 ? config.child1.price : config.child2.price);
+      return ndCount * price;
+    }
+
     function renderSummary() {
       const monthStr = document.getElementById('summary-month').value;
-      if (!monthStr) return;
-
+      
       document.getElementById('summary-child1-name').innerText = config.child1.name;
       document.getElementById('summary-child1-sub').innerText = `🥁 ${config.child1.instrument} • € ${config.child1.price.toFixed(2)}/lez.`;
 
       document.getElementById('summary-child2-name').innerText = config.child2.name;
       document.getElementById('summary-child2-sub').innerText = `🎸 ${config.child2.instrument} • € ${config.child2.price.toFixed(2)}/lez.`;
 
+      document.getElementById('alltime-c1-name').innerText = config.child1.name;
+      document.getElementById('alltime-c2-name').innerText = config.child2.name;
+
       let c1 = { done: 0, recover: 0, paidNotDone: 0, maestroAbsent: 0, studentAbsent: 0 };
       let c2 = { done: 0, recover: 0, paidNotDone: 0, maestroAbsent: 0, studentAbsent: 0 };
+
+      let allC1 = { done: 0, recover: 0, paidNotDone: 0, maestroAbsent: 0, studentAbsent: 0 };
+      let allC2 = { done: 0, recover: 0, paidNotDone: 0, maestroAbsent: 0, studentAbsent: 0 };
 
       let historyHtml = '';
 
       Object.keys(entries).sort().forEach(date => {
-        if (date.startsWith(monthStr)) {
-          const entry = entries[date];
+        const entry = entries[date];
 
+        if (entry.child1) {
+          if (entry.child1.status === 'done') allC1.done++;
+          if (entry.child1.status === 'recover') allC1.recover++;
+          if (entry.child1.status === 'paid_not_done') allC1.paidNotDone++;
+          if (entry.child1.status === 'maestro_absent') allC1.maestroAbsent++;
+          if (entry.child1.status === 'student_absent') allC1.studentAbsent++;
+        }
+        if (entry.child2) {
+          if (entry.child2.status === 'done') allC2.done++;
+          if (entry.child2.status === 'recover') allC2.recover++;
+          if (entry.child2.status === 'paid_not_done') allC2.paidNotDone++;
+          if (entry.child2.status === 'maestro_absent') allC2.maestroAbsent++;
+          if (entry.child2.status === 'student_absent') allC2.studentAbsent++;
+        }
+
+        if (monthStr && date.startsWith(monthStr)) {
           if (entry.child1) {
             if (entry.child1.status === 'done') c1.done++;
             if (entry.child1.status === 'recover') c1.recover++;
@@ -921,14 +1313,16 @@
 
           if ((entry.child1 && entry.child1.status !== 'none') || (entry.child2 && entry.child2.status !== 'none')) {
             const formattedDate = date.split('-').reverse().join('/');
-            historyHtml += `<div style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.2);">
-              <span style="color:var(--rock-gold); font-weight:700; text-shadow:1px 1px 2px #000;">${formattedDate}</span>`;
-
+            historyHtml += `<div style="padding:8px 0; border-bottom:1px solid #503878;">
+              <span style="color:var(--cartoon-accent-yellow);">${formattedDate}</span>`;
+            
             if (entry.child1 && entry.child1.status !== 'none') {
-              historyHtml += `<div style="display:flex; justify-content:space-between; text-shadow:1px 1px 2px #000;"><span>${config.child1.name}:</span> <span>${getStatusLabel(entry.child1.status)}</span></div>`;
+              const note1 = entry.child1.note ? ` (${entry.child1.note})` : '';
+              historyHtml += `<div style="display:flex; justify-content:space-between;"><span>${config.child1.name}:</span> <span>${getStatusLabel(entry.child1.status)}${note1}</span></div>`;
             }
             if (entry.child2 && entry.child2.status !== 'none') {
-              historyHtml += `<div style="display:flex; justify-content:space-between; text-shadow:1px 1px 2px #000;"><span>${config.child2.name}:</span> <span>${getStatusLabel(entry.child2.status)}</span></div>`;
+              const note2 = entry.child2.note ? ` (${entry.child2.note})` : '';
+              historyHtml += `<div style="display:flex; justify-content:space-between;"><span>${config.child2.name}:</span> <span>${getStatusLabel(entry.child2.status)}${note2}</span></div>`;
             }
             historyHtml += `</div>`;
           }
@@ -947,206 +1341,154 @@
       document.getElementById('c2-maestro-absent').innerText = c2.maestroAbsent;
       document.getElementById('c2-student-absent').innerText = c2.studentAbsent;
 
-      const c1TotalCount = c1.done + c1.paidNotDone;
-      const c1PriceTotal = c1TotalCount * config.child1.price;
-      document.getElementById('summary-child1-price-total').innerText = `€ ${c1PriceTotal.toFixed(2)}`;
+      const c1Unpaid = getUnpaidDoneLessons(1);
+      const c1UnpaidAmount = c1Unpaid.length * config.child1.price;
+      renderUnpaidBox(1, c1Unpaid, c1UnpaidAmount);
 
-      const c2TotalCount = c2.done + c2.paidNotDone;
-      const c2PriceTotal = c2TotalCount * config.child2.price;
-      document.getElementById('summary-child2-price-total').innerText = `€ ${c2PriceTotal.toFixed(2)}`;
+      const c2Unpaid = getUnpaidDoneLessons(2);
+      const c2UnpaidAmount = c2Unpaid.length * config.child2.price;
+      renderUnpaidBox(2, c2Unpaid, c2UnpaidAmount);
 
-      const grandTotal = c1PriceTotal + c2PriceTotal;
-      document.getElementById('grand-total-price').innerText = `€ ${grandTotal.toFixed(2)}`;
+      const c1MonthPayments = payments.filter(p => p.childNum === 1 && (!monthStr || p.month === monthStr));
+      const c2MonthPayments = payments.filter(p => p.childNum === 2 && (!monthStr || p.month === monthStr));
 
-      document.getElementById('monthly-history-list').innerHTML = historyHtml || `<p style="color:#ffffff; font-style:italic; text-shadow:1px 1px 2px #000;">Nessuna lezione registrata per questo mese.</p>`;
+      const c1MonthPaidTotal = c1MonthPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const c2MonthPaidTotal = c2MonthPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+      document.getElementById('summary-child1-paid-month').innerText = `€ ${c1MonthPaidTotal.toFixed(2)}`;
+      document.getElementById('summary-child2-paid-month').innerText = `€ ${c2MonthPaidTotal.toFixed(2)}`;
+
+      renderChildPaymentsList(1, c1MonthPayments);
+      renderChildPaymentsList(2, c2MonthPayments);
+
+      const grandMonthPaid = c1MonthPaidTotal + c2MonthPaidTotal;
+      const totalUnpaidAll = c1UnpaidAmount + c2UnpaidAmount;
+      document.getElementById('grand-total-price').innerText = `€ ${grandMonthPaid.toFixed(2)}`;
+      document.getElementById('month-unpaid-summary').innerText =
+        `Lezioni fatte da saldare: ${c1Unpaid.length + c2Unpaid.length} (€ ${totalUnpaidAll.toFixed(2)})`;
+
+      renderAllPaymentsHistory();
+
+      document.getElementById('monthly-history-list').innerHTML = historyHtml || `<p style="color:#d0c2f0; font-style:italic;">Nessuna lezione registrata per questo mese.</p>`;
+
+      document.getElementById('all-c1-done').innerText = allC1.done;
+      document.getElementById('all-c1-recover').innerText = allC1.recover;
+      document.getElementById('all-c1-paid').innerText = allC1.paidNotDone;
+      document.getElementById('all-c1-maestro').innerText = allC1.maestroAbsent;
+      document.getElementById('all-c1-student').innerText = allC1.studentAbsent;
+
+      document.getElementById('all-c2-done').innerText = allC2.done;
+      document.getElementById('all-c2-recover').innerText = allC2.recover;
+      document.getElementById('all-c2-paid').innerText = allC2.paidNotDone;
+      document.getElementById('all-c2-maestro').innerText = allC2.maestroAbsent;
+      document.getElementById('all-c2-student').innerText = allC2.studentAbsent;
+
+      const allPaidEver = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      document.getElementById('alltime-grand-total').innerText = `€ ${allPaidEver.toFixed(2)}`;
     }
 
-    function saveBlockPayment(childKey, blockId, field, value) {
-      if (!blockPayments[childKey]) blockPayments[childKey] = {};
-      if (!blockPayments[childKey][blockId]) blockPayments[childKey][blockId] = {};
-      blockPayments[childKey][blockId][field] = value;
-      localStorage.setItem('music_app_block_payments', JSON.stringify(blockPayments));
-      renderBlocks();
-    }
+    function renderUnpaidBox(childNum, unpaidList, unpaidAmount) {
+      document.getElementById(`c${childNum}-unpaid-title`).innerText =
+        `⏳ Lezioni fatte da saldare: ${unpaidList.length} (€ ${unpaidAmount.toFixed(2)})`;
 
-    function saveMonthPayment(childKey, monthId, field, value) {
-      if (!monthId) return;
-      if (!monthPayments[childKey]) monthPayments[childKey] = {};
-      if (!monthPayments[childKey][monthId]) monthPayments[childKey][monthId] = {};
-      monthPayments[childKey][monthId][field] = value;
-      localStorage.setItem('music_app_month_payments', JSON.stringify(monthPayments));
-      renderBlocks();
-    }
-
-    function renderBlocks() {
-      const allDates = Object.keys(entries).sort();
-      document.getElementById('blocks-container').innerHTML =
-        buildStudentPaymentSection('child1', config.child1, allDates) +
-        buildStudentPaymentSection('child2', config.child2, allDates);
-    }
-
-    function buildStudentPaymentSection(childKey, childCfg, allDates) {
-      const mode = childBillingModes[childKey] || '4_lessons';
-      const isMonth = mode === 'month_lessons';
-      const selectedMonth = getChildSelectedMonth(childKey);
-
-      let headerHtml = `<div class="student-payment-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;text-shadow:1px 1px 2px #000;">
-          <span style="font-size:15px;font-weight:700;color:var(--rock-gold);">${childCfg.name} (${childCfg.instrument})</span>
-          <span class="badge">${isMonth ? '📅 Mensile' : '📦 4 Lezioni'}</span>
-        </div>
-
-        <label>Metodo Maestro (${childCfg.name})</label>
-        <div class="mode-switch-group">
-          <button type="button" class="mode-btn ${!isMonth ? 'active' : ''}" onclick="setChildBillingMode('${childKey}', '4_lessons')">
-            📦 4 Lezioni
-          </button>
-          <button type="button" class="mode-btn ${isMonth ? 'active' : ''}" onclick="setChildBillingMode('${childKey}', 'month_lessons')">
-            📅 Lezioni Mese
-          </button>
-        </div>`;
-
-      if (isMonth) {
-        let monthList = [];
-        allDates.forEach(date => {
-          if (!selectedMonth || !date.startsWith(selectedMonth)) return;
-          const entry = entries[date] || {};
-          const item = entry[childKey];
-          if (item && item.status && item.status !== 'none') {
-            monthList.push({ date, status: item.status, note: item.note || '' });
-          }
-        });
-
-        headerHtml += `<div style="margin-bottom:12px;">
-          <label>Mese di riferimento (${childCfg.name})</label>
-          <div class="date-ctrl">
-            <button type="button" onclick="changeChildMonth('${childKey}', -1)" title="Mese precedente">❮</button>
-            <input type="month" value="${selectedMonth}" onclick="openNativePicker(this)" onchange="setChildMonthValue('${childKey}', this.value)" style="margin-bottom:0; text-align:center;">
-            <button type="button" onclick="changeChildMonth('${childKey}', 1)" title="Mese successivo">❯</button>
-          </div>
-        </div>` + buildChildMonthLessonsHtml(childKey, childCfg.price, monthList, selectedMonth);
-      } else {
-        let blockList = [];
-        allDates.forEach(date => {
-          const entry = entries[date] || {};
-          const item = entry[childKey];
-          if (item && ['done', 'paid_not_done'].includes(item.status)) {
-            blockList.push({ date, status: item.status });
-          }
-        });
-        headerHtml += buildChildBlocksHtml(childKey, childCfg.price, blockList);
+      const chipsEl = document.getElementById(`c${childNum}-unpaid-chips`);
+      if (!unpaidList.length) {
+        chipsEl.innerHTML = `<span style="font-size:11px; color:#39ff14; font-weight:600;">✓ Nessuna lezione fatta in attesa di pagamento.</span>`;
+        return;
       }
 
-      headerHtml += `</div>`;
-      return headerHtml;
+      chipsEl.innerHTML = unpaidList.map(item =>
+        `<span class="date-chip">${item.formattedDate} (${item.month})</span>`
+      ).join('');
     }
 
-    function buildChildMonthLessonsHtml(childKey, pricePerLesson, list, monthStr) {
-      const monthLabel = monthStr ? monthStr.split('-').reverse().join('/') : '';
-      const payment = (monthPayments[childKey] || {})[monthStr] || {};
-      const paid = payment.paid === true || payment.paid === 'true';
+    function renderPaymentCard(p, childNum, showChildName) {
+      const childName = childNum === 1 ? config.child1.name : config.child2.name;
+      const payDateFormatted = p.payDate ? p.payDate.split('-').reverse().join('/') : '-';
+      const datesText = (p.lessonDates || []).map(d => d.split('-').reverse().join('/')).join(', ');
+      const ndDates = Array.isArray(p.paidNotDoneDates) ? p.paidNotDoneDates : [];
+      const recoverCost = getPaymentRecoverCost(p, childNum);
+      const noteHtml = p.note ? ` • <em>${p.note}</em>` : '';
+      const prefix = showChildName ? `<strong style="color:var(--cartoon-accent-yellow);">${childName} • </strong>` : '';
 
+      const recoverHtml = recoverCost > 0
+        ? `<div class="recover-cost-badge">Pagate ma non fatte (${ndDates.length}): ${ndDates.map(d => d.split('-').reverse().join('/')).join(', ')} • Costo da recuperare: € ${recoverCost.toFixed(2)}</div>`
+        : '';
+
+      return `<div class="payment-item">
+        <div class="payment-item-top">
+          <div>
+            ${prefix}<strong style="font-size:12px; color:var(--cartoon-accent-yellow);">Pagato il ${payDateFormatted}</strong>
+            <span style="font-size:11px; color:#d0c2f0;">(${(p.lessonDates || []).length} lez.)${noteHtml}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span class="payment-amount">€ ${(Number(p.amount) || 0).toFixed(2)}</span>
+            <button type="button" class="edit-pay-btn" onclick="openPaymentModal(${childNum}, '${p.id}')" title="Modifica pagamento">✏️</button>
+            <button type="button" class="del-pay-btn" onclick="deletePayment('${p.id}')" title="Elimina pagamento">✕</button>
+          </div>
+        </div>
+        <div class="payment-dates">Date coperte: ${datesText || '-'}</div>
+        ${recoverHtml}
+      </div>`;
+    }
+
+    function renderChildPaymentsList(childNum, list) {
+      const el = document.getElementById(`c${childNum}-month-payments`);
       if (!list.length) {
-        return `<p style="font-size:12px;color:#ffffff;font-style:italic;margin-top:4px;text-shadow:1px 1px 2px #000;">Nessuna lezione registrata nel mese ${monthLabel}.</p>`;
+        el.innerHTML = `<div style="font-size:12px; color:#d0c2f0; font-style:italic; padding:4px 0;">Nessun pagamento registrato in questo mese.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => renderPaymentCard(p, childNum, false)).join('');
+    }
+
+    function renderAllPaymentsHistory() {
+      const container = document.getElementById('all-payments-history');
+      if (!payments.length) {
+        container.innerHTML = `<p style="color:#d0c2f0; font-style:italic;">Nessun pagamento registrato finora.</p>`;
+        return;
       }
 
-      const paidOrDoneCount = list.filter(item => ['done', 'paid_not_done'].includes(item.status)).length;
-      const otherOutcomesCount = list.length - paidOrDoneCount;
-      const totalAmount = paidOrDoneCount * Number(pricePerLesson || 0);
+      const sorted = [...payments].sort((a, b) => (b.payDate || '').localeCompare(a.payDate || ''));
+      container.innerHTML = sorted.map(p => renderPaymentCard(p, p.childNum, true)).join('');
+    }
 
-      let res = `<div class="mini-stats">
-          <div class="mini-stat">
-            <b>${list.length}</b>
-            <span>Tot. Mese</span>
-          </div>
-          <div class="mini-stat">
-            <b style="color:var(--rock-green);">${paidOrDoneCount}</b>
-            <span>Fatte / Pag.</span>
-          </div>
-          <div class="mini-stat">
-            <b style="color:var(--rock-orange);">${otherOutcomesCount}</b>
-            <span>Altri Esiti</span>
-          </div>
-        </div>
-        <div class="month-payment-box ${paid ? 'paid' : ''}">
-          <label style="display:flex;align-items:center;gap:8px;color:${paid ? 'var(--rock-green)' : 'var(--rock-text)'};font-size:13px;text-transform:none;text-shadow:1px 1px 2px #000;margin-bottom:0;">
-            <input type="checkbox" style="width:20px;height:20px;margin:0;" ${paid ? 'checked' : ''}
-              onchange="saveMonthPayment('${childKey}','${monthStr}','paid',this.checked)">
-            ${paid ? '✅ Mese pagato' : '☐ Segna le lezioni del mese come pagate'}
-            <span style="margin-left:auto;color:var(--rock-gold);font-weight:700;white-space:nowrap;">€ ${totalAmount.toFixed(2)}</span>
-          </label>
-          <label style="margin-top:10px;">Data pagamento (Tocca per aprire il calendario)</label>
-          <input type="date" value="${payment.date || ''}" onclick="openNativePicker(this)" onchange="saveMonthPayment('${childKey}','${monthStr}','date',this.value)" style="margin-bottom:8px;">
-          <div style="font-size:12px;color:#ffffff;text-shadow:1px 1px 2px #000;">
-            Importo del mese (${monthLabel}): <b>€ ${totalAmount.toFixed(2)}</b>
-            ${paid && payment.date ? ` • Pagato il ${payment.date.split('-').reverse().join('/')}` : ''}
-          </div>
-        </div>
-        <div style="background:rgba(0,0,0,0.6);border:1px solid var(--rock-border);border-radius:8px;padding:10px;font-size:12px;display:flex;flex-direction:column;gap:6px;">`;
-
-      list.forEach(item => {
-        const formattedDate = item.date.split('-').reverse().join('/');
-        const noteText = item.note ? ` <span style="color:#cccccc;font-style:italic;">(${item.note})</span>` : '';
-        res += `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:5px;text-shadow:1px 1px 2px #000;">
-          <span style="color:#ffffff;">📅 ${formattedDate}${noteText}</span>
-          <span style="white-space:nowrap;font-weight:600;">${getStatusLabel(item.status)}</span>
-        </div>`;
+    function openDetail(childNum, statusType) {
+      const childName = childNum === 1 ? config.child1.name : config.child2.name;
+      const statusText = getStatusLabel(statusType);
+      const paidSet = getPaidDatesSet(childNum);
+      
+      document.getElementById('modal-title').innerText = `${childName} - ${statusText}`;
+      
+      let listHtml = '';
+      
+      Object.keys(entries).sort().forEach(date => {
+        const entry = entries[date];
+        const childData = childNum === 1 ? entry.child1 : entry.child2;
+        
+        if (childData && childData.status === statusType) {
+          const formattedDate = date.split('-').reverse().join('/');
+          const isPaid = paidSet.has(date);
+          const paidBadge = statusType === 'done'
+            ? `<span style="font-size:11px; padding:2px 7px; border-radius:8px; background:${isPaid ? 'rgba(57,255,20,0.15)' : 'rgba(255,204,0,0.15)'}; color:${isPaid ? '#39ff14' : '#ffcc00'}; font-weight:700;">${isPaid ? '✅ Saldata' : '⏳ Da saldare'}</span>`
+            : '';
+          const noteText = childData.note ? `<div style="color:#d0c2f0; font-style:italic; margin-top:2px;">Nota: "${childData.note}"</div>` : '';
+          
+          listHtml += `<div style="padding:10px 0; border-bottom:1px solid #503878;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--cartoon-accent-yellow);">${formattedDate}</strong>
+              ${paidBadge}
+            </div>
+            ${noteText}
+          </div>`;
+        }
       });
 
-      res += `</div>`;
-      return res;
+      document.getElementById('modal-list').innerHTML = listHtml || `<p style="color:#d0c2f0; font-style:italic;">Nessuna voce trovata.</p>`;
+      document.getElementById('detail-modal').classList.add('show');
     }
 
-    function buildChildBlocksHtml(childKey, pricePerLesson, list) {
-      if (!list.length) {
-        return `<p style="font-size:12px;color:#ffffff;font-style:italic;margin-top:4px;text-shadow:1px 1px 2px #000;">Nessuna lezione conteggiabile.</p>`;
-      }
-      let res = ``;
-      let pendingCredits = [];
-      for (let i = 0, blockIndex = 1; i < list.length; i += 4, blockIndex++) {
-        const chunk = list.slice(i, i + 4);
-        const blockId = chunk[0].date;
-        const payment = (blockPayments[childKey] || {})[blockId] || {};
-        const baseTotal = 4 * Number(pricePerLesson || 0);
-        const carryCredits = pendingCredits.slice();
-        const creditTotal = carryCredits.reduce((sum, item) => sum + item.amount, 0);
-        pendingCredits = [];
-        const due = Math.max(0, baseTotal - creditTotal);
-        const paid = payment.paid === true || payment.paid === 'true';
-        res += `<div style="background:rgba(0,0,0,0.6);border:1px solid ${paid?'var(--rock-green)':'var(--rock-border)'};border-radius:8px;padding:10px;margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px;color:var(--rock-cyan);text-shadow:1px 1px 2px #000;">
-            <span>Blocco ${blockIndex} (${chunk.length}/4 lezioni)</span><span style="color:var(--rock-gold);">€ ${baseTotal.toFixed(2)}</span>
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;color:${paid?'var(--rock-green)':'var(--rock-text)'};font-size:13px;text-transform:none;text-shadow:1px 1px 2px #000;">
-            <input type="checkbox" style="width:20px;height:20px;margin:0;" ${paid?'checked':''}
-              onchange="saveBlockPayment('${childKey}','${blockId}','paid',this.checked)">
-            ${paid?'✅ Blocco pagato':'☐ Segna le 4 lezioni come pagate'}
-            <span style="margin-left:auto;color:var(--rock-gold);font-weight:700;white-space:nowrap;">€ ${baseTotal.toFixed(2)} / 4 lezioni</span>
-          </label>
-          <label style="margin-top:10px;">Data pagamento (Tocca per aprire il calendario)</label>
-          <input type="date" value="${payment.date || ''}" onclick="openNativePicker(this)" onchange="saveBlockPayment('${childKey}','${blockId}','date',this.value)" style="margin-bottom:8px;">
-          <div style="font-size:12px;color:#ffffff;margin-bottom:8px;text-shadow:1px 1px 2px #000;">Importo del blocco: <b>€ ${baseTotal.toFixed(2)}</b>
-            ${paid && payment.date ? ` • Pagato il ${payment.date.split('-').reverse().join('/')}` : ''}
-          </div>
-          <div style="font-size:12px;display:flex;flex-direction:column;gap:5px;">`;
-        chunk.forEach(item => {
-          const formattedDate = item.date.split('-').reverse().join('/');
-          res += `<div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:4px;text-shadow:1px 1px 2px #000;">
-            <span style="color:#ffffff;">📅 ${formattedDate}</span><span>${getStatusLabel(item.status)}</span></div>`;
-          if (item.status === 'paid_not_done') pendingCredits.push({date:item.date, amount:pricePerLesson});
-        });
-        if (carryCredits.length) {
-          res += `<div style="margin-top:8px;padding:8px;border:1px solid var(--rock-orange);border-radius:6px;color:var(--rock-orange);background:rgba(255,96,0,0.25);">
-            <b>↪ Da recuperare nelle prossime 4 lezioni</b>`;
-          carryCredits.forEach(item => {
-            res += `<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${item.date.split('-').reverse().join('/')} • lezione pagata non fatta</span><b>− € ${item.amount.toFixed(2)}</b></div>`;
-          });
-          res += `<div style="border-top:1px solid var(--rock-orange);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;"><b>Credito da scalare</b><b>− € ${creditTotal.toFixed(2)}</b></div>
-            <div style="display:flex;justify-content:space-between;margin-top:4px;color:var(--rock-gold);"><b>Importo netto del blocco</b><b>€ ${due.toFixed(2)}</b></div></div>`;
-        }
-        res += `</div></div>`;
-      }
-      return res;
+    function closeModal() {
+      document.getElementById('detail-modal').classList.remove('show');
     }
 
     function getStatusLabel(status) {
@@ -1164,104 +1506,398 @@
       config.child1.name = document.getElementById('cfg-child1-name').value || "Bambino 1";
       config.child1.instrument = document.getElementById('cfg-child1-instr').value || "Batteria";
       config.child1.price = parseFloat(document.getElementById('cfg-child1-price').value) || 0;
-      childBillingModes.child1 = document.getElementById('cfg-child1-mode').value || '4_lessons';
 
       config.child2.name = document.getElementById('cfg-child2-name').value || "Bambino 2";
       config.child2.instrument = document.getElementById('cfg-child2-instr').value || "Chitarra";
       config.child2.price = parseFloat(document.getElementById('cfg-child2-price').value) || 0;
-      childBillingModes.child2 = document.getElementById('cfg-child2-mode').value || '4_lessons';
 
       localStorage.setItem('music_app_config', JSON.stringify(config));
-      localStorage.setItem('music_app_child_billing_modes', JSON.stringify(childBillingModes));
       applyConfig();
-      renderBlocks();
       showToast("Impostazioni salvate!");
     }
 
+    // --- ESPORTAZIONE EXCEL CURATA CON RIEPILOGO GENERALE, MENSILE E PAGAMENTI ---
     function exportToExcel() {
       if (typeof XLSX === 'undefined') {
-        alert("Libreria Excel in caricamento... Riprova tra un secondo.");
+        alert("Libreria Excel non disponibile. Controlla la connessione e riprova.");
         return;
       }
 
       const dates = Object.keys(entries).sort();
-      if (dates.length === 0) {
-        alert("Non ci sono lezioni registrate da esportare.");
+      if (dates.length === 0 && payments.length === 0) {
+        alert("Non ci sono dati registrati da esportare.");
         return;
       }
 
-      const monthsMap = {};
-      dates.forEach(date => {
-        const monthKey = date.substring(0, 7);
-        if (!monthsMap[monthKey]) monthsMap[monthKey] = [];
-        monthsMap[monthKey].push(date);
-      });
-
       const wb = XLSX.utils.book_new();
 
-      Object.keys(monthsMap).sort().forEach(monthKey => {
-        const sheetData = [];
+      const borderThin = {
+        top: { style: "thin", color: { rgb: "CBD5E1" } },
+        bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+        left: { style: "thin", color: { rgb: "CBD5E1" } },
+        right: { style: "thin", color: { rgb: "CBD5E1" } }
+      };
 
-        let c1Done = 0, c1PaidNotDone = 0, c1Recover = 0, c1MaestroAbs = 0, c1StudentAbs = 0;
-        let c2Done = 0, c2PaidNotDone = 0, c2Recover = 0, c2MaestroAbs = 0, c2StudentAbs = 0;
+      const styleTitle = {
+        font: { name: "Calibri", sz: 15, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "2D1B4E" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
 
-        monthsMap[monthKey].forEach(date => {
-          const entry = entries[date];
-          if (entry.child1) {
-            if (entry.child1.status === 'done') c1Done++;
-            if (entry.child1.status === 'paid_not_done') c1PaidNotDone++;
-            if (entry.child1.status === 'recover') c1Recover++;
-            if (entry.child1.status === 'maestro_absent') c1MaestroAbs++;
-            if (entry.child1.status === 'student_absent') c1StudentAbs++;
+      const styleSubtitle = {
+        font: { name: "Calibri", sz: 10, italic: true, color: { rgb: "334155" } },
+        fill: { fgColor: { rgb: "F1F5F9" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+
+      const styleSecHeader = {
+        font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "2D1B4E" } },
+        fill: { fgColor: { rgb: "FDE68A" } },
+        border: borderThin,
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+
+      const styleTblHeader = {
+        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "4A2C82" } },
+        border: borderThin,
+        alignment: { horizontal: "center", vertical: "center", wrapText: true }
+      };
+
+      const styleCell = {
+        font: { name: "Calibri", sz: 10, color: { rgb: "0F172A" } },
+        border: borderThin,
+        alignment: { horizontal: "left", vertical: "center", wrapText: true }
+      };
+
+      const styleCellCenter = {
+        font: { name: "Calibri", sz: 10, color: { rgb: "0F172A" } },
+        border: borderThin,
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+
+      const styleCurrency = {
+        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "065F46" } },
+        fill: { fgColor: { rgb: "ECFDF5" } },
+        border: borderThin,
+        alignment: { horizontal: "right", vertical: "center" }
+      };
+
+      const styleRecover = {
+        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "991B1B" } },
+        fill: { fgColor: { rgb: "FEF2F2" } },
+        border: borderThin,
+        alignment: { horizontal: "right", vertical: "center" }
+      };
+
+      const styleTotalRow = {
+        font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "2D1B4E" } },
+        fill: { fgColor: { rgb: "E2E8F0" } },
+        border: {
+          top: { style: "medium", color: { rgb: "2D1B4E" } },
+          bottom: { style: "double", color: { rgb: "2D1B4E" } },
+          left: { style: "thin", color: { rgb: "CBD5E1" } },
+          right: { style: "thin", color: { rgb: "CBD5E1" } }
+        },
+        alignment: { horizontal: "right", vertical: "center" }
+      };
+
+      function applySheetStyling(ws, rowStylesMap, colWidths, merges = []) {
+        ws['!cols'] = colWidths.map(wch => ({ wch }));
+        if (merges.length) ws['!merges'] = merges;
+
+        const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
+        for (let r = range.s.r; r <= range.e.r; r++) {
+          const rowMeta = rowStylesMap[r];
+          ws['!rows'] = ws['!rows'] || [];
+          ws['!rows'][r] = { hpt: rowMeta?.height || 20 };
+
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+
+            let cellStyle = rowMeta?.defaultStyle || styleCell;
+            if (rowMeta?.colStyles && rowMeta.colStyles[c]) {
+              cellStyle = rowMeta.colStyles[c];
+            }
+            ws[addr].s = cellStyle;
           }
-          if (entry.child2) {
-            if (entry.child2.status === 'done') c2Done++;
-            if (entry.child2.status === 'paid_not_done') c2PaidNotDone++;
-            if (entry.child2.status === 'recover') c2Recover++;
-            if (entry.child2.status === 'maestro_absent') c2MaestroAbs++;
-            if (entry.child2.status === 'student_absent') c2StudentAbs++;
-          }
+        }
+      }
+
+      function countChildStatuses(filterFn) {
+        const res = {
+          1: { done: 0, recover: 0, paid_not_done: 0, maestro_absent: 0, student_absent: 0 },
+          2: { done: 0, recover: 0, paid_not_done: 0, maestro_absent: 0, student_absent: 0 }
+        };
+        dates.forEach(d => {
+          if (filterFn && !filterFn(d)) return;
+          const e = entries[d] || {};
+          [1, 2].forEach(num => {
+            const st = e[`child${num}`]?.status;
+            if (st && res[num][st] !== undefined) res[num][st]++;
+          });
         });
+        return res;
+      }
 
-        const c1TotalCount = c1Done + c1PaidNotDone;
-        const c1Cost = c1TotalCount * config.child1.price;
+      // 1. FOGLIO RIEPILOGO GENERALE
+      const allCounts = countChildStatuses(null);
+      const c1Unpaid = getUnpaidDoneLessons(1);
+      const c2Unpaid = getUnpaidDoneLessons(2);
+      const c1UnpaidAmt = c1Unpaid.length * config.child1.price;
+      const c2UnpaidAmt = c2Unpaid.length * config.child2.price;
 
-        const c2TotalCount = c2Done + c2PaidNotDone;
-        const c2Cost = c2TotalCount * config.child2.price;
+      const c1PaidAll = payments.filter(p => p.childNum === 1).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const c2PaidAll = payments.filter(p => p.childNum === 2).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const c1RecAll = payments.filter(p => p.childNum === 1).reduce((s, p) => s + getPaymentRecoverCost(p, 1), 0);
+      const c2RecAll = payments.filter(p => p.childNum === 2).reduce((s, p) => s + getPaymentRecoverCost(p, 2), 0);
 
-        const totalMonthCost = c1Cost + c2Cost;
+      const genRows = [
+        ["RIEPILOGO GENERALE - LEZIONI & PAGAMENTI MUSICA", "", "", "", "", ""],
+        [`Generato il ${new Date().toLocaleDateString('it-IT')} • Tariffe: ${config.child1.name} € ${config.child1.price.toFixed(2)} | ${config.child2.name} € ${config.child2.price.toFixed(2)}`, "", "", "", "", ""],
+        ["", "", "", "", "", ""],
+        ["QUADRO ECONOMICO COMPLESSIVO (TUTTO LO STORICO)", "", "", "", "", ""],
+        ["Alunno", "Strumento", "Totale Pagato (€)", "Lez. Fatte da Saldare", "Residuo da Saldare (€)", "Costo da Recuperare (€)"],
+        [
+          config.child1.name,
+          config.child1.instrument,
+          `€ ${c1PaidAll.toFixed(2)}`,
+          `${c1Unpaid.length} lez.`,
+          `€ ${c1UnpaidAmt.toFixed(2)}`,
+          `€ ${c1RecAll.toFixed(2)}`
+        ],
+        [
+          config.child2.name,
+          config.child2.instrument,
+          `€ ${c2PaidAll.toFixed(2)}`,
+          `${c2Unpaid.length} lez.`,
+          `€ ${c2UnpaidAmt.toFixed(2)}`,
+          `€ ${c2RecAll.toFixed(2)}`
+        ],
+        [
+          "TOTALE COMPLESSIVO",
+          "",
+          `€ ${(c1PaidAll + c2PaidAll).toFixed(2)}`,
+          `${c1Unpaid.length + c2Unpaid.length} lez.`,
+          `€ ${(c1UnpaidAmt + c2UnpaidAmt).toFixed(2)}`,
+          `€ ${(c1RecAll + c2RecAll).toFixed(2)}`
+        ],
+        ["", "", "", "", "", ""],
+        ["CONTEGGIO STORICO STATI LEZIONI", "", "", "", "", ""],
+        ["Alunno", "🟢 Fatte", "🟡 Recupero", "🔴 Pagate N.F.", "🟣 Ass. Maestro", "🟠 Ass. Alunno"],
+        [config.child1.name, allCounts[1].done, allCounts[1].recover, allCounts[1].paid_not_done, allCounts[1].maestro_absent, allCounts[1].student_absent],
+        [config.child2.name, allCounts[2].done, allCounts[2].recover, allCounts[2].paid_not_done, allCounts[2].maestro_absent, allCounts[2].student_absent],
+        [
+          "TOTALE LEZIONI",
+          allCounts[1].done + allCounts[2].done,
+          allCounts[1].recover + allCounts[2].recover,
+          allCounts[1].paid_not_done + allCounts[2].paid_not_done,
+          allCounts[1].maestro_absent + allCounts[2].maestro_absent,
+          allCounts[1].student_absent + allCounts[2].student_absent
+        ]
+      ];
 
-        sheetData.push([`RIEPILOGO LEZIONI MUSICA - MESE ${monthKey}`]);
-        sheetData.push([]);
-        sheetData.push([`Bambino 1: ${config.child1.name} (${config.child1.instrument})`, `€ ${config.child1.price.toFixed(2)} / lezione`]);
-        sheetData.push([`Fatte: ${c1Done}`, `Recuperi: ${c1Recover}`, `Pagate N.F.: ${c1PaidNotDone}`, `Ass. Maestro: ${c1MaestroAbs}`, `Ass. Alunno: ${c1StudentAbs}`, `Totale: € ${c1Cost.toFixed(2)}`]);
-        sheetData.push([]);
-        sheetData.push([`Bambino 2: ${config.child2.name} (${config.child2.instrument})`, `€ ${config.child2.price.toFixed(2)} / lezione`]);
-        sheetData.push([`Fatte: ${c2Done}`, `Recuperi: ${c2Recover}`, `Pagate N.F.: ${c2PaidNotDone}`, `Ass. Maestro: ${c2MaestroAbs}`, `Ass. Alunno: ${c2StudentAbs}`, `Totale: € ${c2Cost.toFixed(2)}`]);
-        sheetData.push([]);
-        sheetData.push([`TOTALE COMPLESSIVO MESE: € ${totalMonthCost.toFixed(2)}`]);
-        sheetData.push([]);
-        sheetData.push(["DATA", `STATO (${config.child1.name})`, `NOTE (${config.child1.name})`, `STATO (${config.child2.name})`, `NOTE (${config.child2.name})`]);
+      const wsGen = XLSX.utils.aoa_to_sheet(genRows);
+      applySheetStyling(wsGen, {
+        0: { height: 28, defaultStyle: styleTitle },
+        1: { height: 20, defaultStyle: styleSubtitle },
+        3: { height: 22, defaultStyle: styleSecHeader },
+        4: { height: 24, defaultStyle: styleTblHeader },
+        5: { height: 21, defaultStyle: styleCell, colStyles: { 0: styleCell, 1: styleCellCenter, 2: styleCurrency, 3: styleCellCenter, 4: styleCurrency, 5: styleRecover } },
+        6: { height: 21, defaultStyle: styleCell, colStyles: { 0: styleCell, 1: styleCellCenter, 2: styleCurrency, 3: styleCellCenter, 4: styleCurrency, 5: styleRecover } },
+        7: { height: 23, defaultStyle: styleTotalRow, colStyles: { 0: styleTotalRow, 1: styleTotalRow, 2: styleTotalRow, 3: styleTotalRow, 4: styleTotalRow, 5: styleTotalRow } },
+        9: { height: 22, defaultStyle: styleSecHeader },
+        10: { height: 24, defaultStyle: styleTblHeader },
+        11: { height: 21, defaultStyle: styleCellCenter, colStyles: { 0: styleCell } },
+        12: { height: 21, defaultStyle: styleCellCenter, colStyles: { 0: styleCell } },
+        13: { height: 23, defaultStyle: styleTotalRow, colStyles: { 0: styleTotalRow, 1: styleTotalRow, 2: styleTotalRow, 3: styleTotalRow, 4: styleTotalRow, 5: styleTotalRow } }
+      }, [22, 16, 18, 20, 20, 22], [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+        { s: { r: 3, c: 0 }, e: { r: 3, c: 5 } },
+        { s: { r: 9, c: 0 }, e: { r: 9, c: 5 } }
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsGen, "Riepilogo Generale");
 
-        monthsMap[monthKey].forEach(date => {
-          const entry = entries[date];
+      // 2. FOGLIO PAGAMENTI COMPLETO
+      const sortedPayments = [...payments].sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
+      const payRows = [
+        ["STORICO COMPLETO PAGAMENTI REGISTRATI", "", "", "", "", "", "", "", ""],
+        ["Include pagamenti a cavallo di mesi diversi ed evidenza eventuali lezioni pagate ma non fatte", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", ""],
+        ["Alunno", "Mese Rif.", "Data Pagamento", "Importo (€)", "N. Lez.", "Date Lezioni Saldate", "Pagate Ma Non Fatte", "Costo da Recuperare (€)", "Note"]
+      ];
+
+      let totPayAmt = 0;
+      let totPayLez = 0;
+      let totPayRec = 0;
+
+      sortedPayments.forEach(p => {
+        const childName = p.childNum === 1 ? config.child1.name : config.child2.name;
+        const pDate = p.payDate ? p.payDate.split('-').reverse().join('/') : '-';
+        const lDates = (p.lessonDates || []).map(d => d.split('-').reverse().join('/')).join(', ');
+        const ndDates = (p.paidNotDoneDates || []).map(d => d.split('-').reverse().join('/')).join(', ') || '-';
+        const amt = Number(p.amount) || 0;
+        const nLez = (p.lessonDates || []).length;
+        const rec = getPaymentRecoverCost(p, p.childNum);
+
+        totPayAmt += amt;
+        totPayLez += nLez;
+        totPayRec += rec;
+
+        payRows.push([
+          childName,
+          p.month || '-',
+          pDate,
+          `€ ${amt.toFixed(2)}`,
+          nLez,
+          lDates || '-',
+          ndDates,
+          `€ ${rec.toFixed(2)}`,
+          p.note || ''
+        ]);
+      });
+
+      const totalPayRowIdx = payRows.length;
+      payRows.push([
+        "TOTALE PAGAMENTI",
+        "",
+        "",
+        `€ ${totPayAmt.toFixed(2)}`,
+        totPayLez,
+        "",
+        "",
+        `€ ${totPayRec.toFixed(2)}`,
+        ""
+      ]);
+
+      const wsPay = XLSX.utils.aoa_to_sheet(payRows);
+      const payRowStyles = {
+        0: { height: 28, defaultStyle: styleTitle },
+        1: { height: 20, defaultStyle: styleSubtitle },
+        3: { height: 24, defaultStyle: styleTblHeader }
+      };
+      for (let r = 4; r < totalPayRowIdx; r++) {
+        payRowStyles[r] = {
+          height: 22,
+          defaultStyle: styleCell,
+          colStyles: {
+            0: styleCell,
+            1: styleCellCenter,
+            2: styleCellCenter,
+            3: styleCurrency,
+            4: styleCellCenter,
+            5: styleCell,
+            6: styleCell,
+            7: styleRecover,
+            8: styleCell
+          }
+        };
+      }
+      payRowStyles[totalPayRowIdx] = { height: 23, defaultStyle: styleTotalRow };
+
+      applySheetStyling(wsPay, payRowStyles, [16, 12, 15, 14, 10, 28, 22, 20, 24], [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsPay, "Pagamenti");
+
+      // 3. UN FOGLIO PER OGNI MESE (RIEPILOGO MENSILE + DETTAGLIO GIORNALIERO)
+      const monthsSet = new Set();
+      dates.forEach(d => monthsSet.add(d.substring(0, 7)));
+      payments.forEach(p => { if (p.month) monthsSet.add(p.month); });
+
+      Array.from(monthsSet).sort().forEach(monthKey => {
+        const mCounts = countChildStatuses(d => d.startsWith(monthKey));
+        const mPays = payments.filter(p => p.month === monthKey);
+        const c1MPay = mPays.filter(p => p.childNum === 1).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const c2MPay = mPays.filter(p => p.childNum === 2).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const c1MRec = mPays.filter(p => p.childNum === 1).reduce((s, p) => s + getPaymentRecoverCost(p, 1), 0);
+        const c2MRec = mPays.filter(p => p.childNum === 2).reduce((s, p) => s + getPaymentRecoverCost(p, 2), 0);
+
+        const mRows = [
+          [`RIEPILOGO MENSILE - ${monthKey}`, "", "", "", "", ""],
+          [`Pagamenti associati al mese ${monthKey} e registro giornaliero delle lezioni`, "", "", "", "", ""],
+          ["", "", "", "", "", ""],
+          ["SINTESI PAGAMENTI DEL MESE", "", "", "", "", ""],
+          ["Alunno", "Pagato nel Mese (€)", "Costo da Recuperare (€)", "🟢 Fatte (Mese)", "🟡 Recupero", "🔴 Pagate N.F."],
+          [config.child1.name, `€ ${c1MPay.toFixed(2)}`, `€ ${c1MRec.toFixed(2)}`, mCounts[1].done, mCounts[1].recover, mCounts[1].paid_not_done],
+          [config.child2.name, `€ ${c2MPay.toFixed(2)}`, `€ ${c2MRec.toFixed(2)}`, mCounts[2].done, mCounts[2].recover, mCounts[2].paid_not_done],
+          [
+            "TOTALE MESE",
+            `€ ${(c1MPay + c2MPay).toFixed(2)}`,
+            `€ ${(c1MRec + c2MRec).toFixed(2)}`,
+            mCounts[1].done + mCounts[2].done,
+            mCounts[1].recover + mCounts[2].recover,
+            mCounts[1].paid_not_done + mCounts[2].paid_not_done
+          ],
+          ["", "", "", "", "", ""],
+          ["DETTAGLIO GIORNALIERO LEZIONI", "", "", "", "", ""],
+          ["Data", `Stato (${config.child1.name})`, `Note (${config.child1.name})`, `Stato (${config.child2.name})`, `Note (${config.child2.name})`, "Assenze"]
+        ];
+
+        const dailyStartIdx = mRows.length;
+        const monthDates = dates.filter(d => d.startsWith(monthKey));
+
+        monthDates.forEach(date => {
+          const entry = entries[date] || {};
           const formattedDate = date.split('-').reverse().join('/');
+          const c1St = entry.child1 ? getStatusText(entry.child1.status) : '-';
+          const c1Nt = entry.child1?.note || '';
+          const c2St = entry.child2 ? getStatusText(entry.child2.status) : '-';
+          const c2Nt = entry.child2?.note || '';
 
-          const c1Status = entry.child1 ? getStatusText(entry.child1.status) : '';
-          const c1Note = entry.child1 ? entry.child1.note || '' : '';
+          const absList = [];
+          if (entry.child1?.status === 'maestro_absent') absList.push(`${config.child1.name}: Ass. Maestro`);
+          if (entry.child1?.status === 'student_absent') absList.push(`${config.child1.name}: Ass. Alunno`);
+          if (entry.child2?.status === 'maestro_absent') absList.push(`${config.child2.name}: Ass. Maestro`);
+          if (entry.child2?.status === 'student_absent') absList.push(`${config.child2.name}: Ass. Alunno`);
 
-          const c2Status = entry.child2 ? getStatusText(entry.child2.status) : '';
-          const c2Note = entry.child2 ? entry.child2.note || '' : '';
-
-          sheetData.push([formattedDate, c1Status, c1Note, c2Status, c2Note]);
+          mRows.push([formattedDate, c1St, c1Nt, c2St, c2Nt, absList.join(' | ') || '-']);
         });
 
-        const ws = XLSX.utils.aoa_to_sheet(sheetData);
-        XLSX.utils.book_append_sheet(wb, ws, monthKey);
+        const wsMonth = XLSX.utils.aoa_to_sheet(mRows);
+        const mRowStyles = {
+          0: { height: 28, defaultStyle: styleTitle },
+          1: { height: 20, defaultStyle: styleSubtitle },
+          3: { height: 22, defaultStyle: styleSecHeader },
+          4: { height: 24, defaultStyle: styleTblHeader },
+          5: { height: 21, defaultStyle: styleCellCenter, colStyles: { 0: styleCell, 1: styleCurrency, 2: styleRecover } },
+          6: { height: 21, defaultStyle: styleCellCenter, colStyles: { 0: styleCell, 1: styleCurrency, 2: styleRecover } },
+          7: { height: 23, defaultStyle: styleTotalRow, colStyles: { 0: styleTotalRow, 1: styleTotalRow, 2: styleTotalRow, 3: styleTotalRow, 4: styleTotalRow, 5: styleTotalRow } },
+          9: { height: 22, defaultStyle: styleSecHeader },
+          10: { height: 24, defaultStyle: styleTblHeader }
+        };
+
+        for (let r = dailyStartIdx; r < mRows.length; r++) {
+          mRowStyles[r] = {
+            height: 21,
+            defaultStyle: styleCell,
+            colStyles: {
+              0: styleCellCenter,
+              1: styleCellCenter,
+              2: styleCell,
+              3: styleCellCenter,
+              4: styleCell,
+              5: styleCell
+            }
+          };
+        }
+
+        applySheetStyling(wsMonth, mRowStyles, [16, 22, 26, 22, 26, 22], [
+          { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+          { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+          { s: { r: 3, c: 0 }, e: { r: 3, c: 5 } },
+          { s: { r: 9, c: 0 }, e: { r: 9, c: 5 } }
+        ]);
+
+        const safeSheetName = String(monthKey).replace(/[:\\/?*\[\]]/g, '-').substring(0, 31);
+        XLSX.utils.book_append_sheet(wb, wsMonth, safeSheetName);
       });
 
       XLSX.writeFile(wb, `Registro_Lezioni_Musica.xlsx`);
-      showToast("File Excel generato!");
+      showToast("File Excel formattato generato!");
     }
 
     function getStatusText(status) {
@@ -1276,13 +1912,7 @@
     }
 
     function exportData() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-        config,
-        entries,
-        blockPayments,
-        monthPayments,
-        childBillingModes
-      }));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ config, entries, payments }));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `backup_lezioni_musica.json`);
@@ -1300,25 +1930,15 @@
         try {
           const importedData = JSON.parse(e.target.result);
           if (importedData.config && importedData.entries) {
+            const importedPayments = Array.isArray(importedData.payments) ? importedData.payments : [];
             localStorage.setItem('music_app_config', JSON.stringify(importedData.config));
             localStorage.setItem('music_app_entries', JSON.stringify(importedData.entries));
-            if (importedData.blockPayments) {
-              localStorage.setItem('music_app_block_payments', JSON.stringify(importedData.blockPayments));
-              blockPayments = importedData.blockPayments;
-            }
-            if (importedData.monthPayments) {
-              localStorage.setItem('music_app_month_payments', JSON.stringify(importedData.monthPayments));
-              monthPayments = importedData.monthPayments;
-            }
-            if (importedData.childBillingModes) {
-              localStorage.setItem('music_app_child_billing_modes', JSON.stringify(importedData.childBillingModes));
-              childBillingModes = importedData.childBillingModes;
-            }
+            localStorage.setItem('music_app_payments', JSON.stringify(importedPayments));
             config = importedData.config;
             entries = importedData.entries;
+            payments = importedPayments;
             applyConfig();
             loadDateData();
-            renderBlocks();
             showToast("Backup ripristinato!");
           } else {
             alert("File di backup non valido.");
@@ -1331,20 +1951,15 @@
     }
 
     function clearData() {
-      if (confirm("Sei sicuro di voler cancellare tutti i dati registrati?")) {
+      if (confirm("Sei sicuro di voler cancellare tutti i dati registrati (lezioni e pagamenti)?")) {
         localStorage.removeItem('music_app_entries');
-        localStorage.removeItem('music_app_block_payments');
-        localStorage.removeItem('music_app_month_payments');
+        localStorage.removeItem('music_app_payments');
         entries = {};
-        blockPayments = {};
-        monthPayments = {};
+        payments = [];
         loadDateData();
-        renderSummary();
-        renderBlocks();
-        showToast("Dati cancellati!");
+        showToast("Dati cancellati.");
       }
     }
   </script>
-
 </body>
 </html>
