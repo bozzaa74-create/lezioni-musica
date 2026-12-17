@@ -597,7 +597,7 @@
 
           <label class="checkbox-inline">
             <input type="checkbox" id="drive-auto-sync" onchange="toggleAutoSync()">
-            <span>Sincronizzazione forzata attiva ogni 5 secondi</span>
+            <span>Sincronizzazione automatica ogni 5 secondi</span>
           </label>
         </div>
 
@@ -654,12 +654,13 @@
 
     let googleAccessToken = null;
     let googleTokenExpiresAt = 0;
-    let googleUserProfile = null;
     let tokenClient = null;
     let pendingDriveAction = null;
-    let autoReconnectAttempted = false;
     let isSyncingNow = false;
-    let syncTimerId = null;
+    let syncDebounceTimer = null;
+    let pollSyncTimer = null;
+    let lastCloudModified = "";
+    let lastLocalEdit = Number(localStorage.getItem('music_app_last_local_edit') || 0);
 
     let activePaymentChildNum = 1;
     let editingPaymentId = null;
@@ -673,42 +674,47 @@
       applyDriveSettingsUI();
       loadDateData();
       updateDriveAuthUI();
-      scheduleSilentReconnect();
-      startForcedSyncLoop();
+
+      if (getActiveClientId()) {
+        loadGoogleLibrary().then(() => {
+          if (initTokenClient()) {
+            restoreGoogleSession();
+          }
+        }).catch(() => {});
+      }
+
+      startSyncLoop();
     });
+
+    function markLocalEditAndSync() {
+      lastLocalEdit = Date.now();
+      localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit));
+      if (driveSettings.autoSync && hasValidGoogleToken()) {
+        scheduleDriveSync();
+      }
+    }
+
+    function scheduleDriveSync() {
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => {
+        syncUploadToDrive(true);
+      }, 1200);
+    }
+
+    function startSyncLoop() {
+      if (pollSyncTimer) clearInterval(pollSyncTimer);
+      pollSyncTimer = setInterval(() => {
+        if (!driveSettings.autoSync || isSyncingNow || document.hidden) return;
+        if (!hasValidGoogleToken()) return;
+        syncBidirectional(true);
+      }, 5000);
+    }
 
     function setSyncStateText(text, color = 'var(--rock-cyan)') {
       const el = document.getElementById('drive-sync-state');
       if (el) {
         el.innerText = text;
         el.style.color = color;
-      }
-    }
-
-    function startForcedSyncLoop() {
-      if (syncTimerId) clearInterval(syncTimerId);
-      syncTimerId = setInterval(() => {
-        if (!driveSettings.autoSync || isSyncingNow) return;
-        if (hasValidGoogleToken()) {
-          syncUploadToDrive(true);
-        } else if (getActiveClientId() && window.google && google.accounts && google.accounts.oauth2) {
-          ensureGoogleToken(() => syncUploadToDrive(true), false);
-        }
-      }, 5000);
-    }
-
-    function scheduleSilentReconnect(retries = 20) {
-      if (autoReconnectAttempted) return;
-      const clientId = getActiveClientId();
-      if (!clientId) return;
-
-      if (window.google && google.accounts && google.accounts.oauth2) {
-        autoReconnectAttempted = true;
-        ensureGoogleToken(() => {
-          if (driveSettings.autoSync) syncUploadToDrive(true);
-        }, false);
-      } else if (retries > 0) {
-        setTimeout(() => scheduleSilentReconnect(retries - 1), 250);
       }
     }
 
@@ -773,20 +779,28 @@
       driveSettings.clientId = val;
       googleAccessToken = null;
       googleTokenExpiresAt = 0;
-      googleUserProfile = null;
       tokenClient = null;
-      autoReconnectAttempted = false;
+      lastCloudModified = "";
       persistDriveSettings();
       updateDriveAuthUI();
       showToast(val ? "Google Client ID salvato!" : "Google Client ID rimosso.");
-      if (val) scheduleSilentReconnect();
+      if (val) {
+        loadGoogleLibrary().then(() => {
+          if (initTokenClient()) restoreGoogleSession();
+        }).catch(() => {});
+      }
     }
 
     function toggleAutoSync() {
       driveSettings.autoSync = !!document.getElementById('drive-auto-sync').checked;
       persistDriveSettings();
-      setSyncStateText(driveSettings.autoSync ? "Sync automatico ogni 5s: attivo" : "Sync automatico: disattivato", driveSettings.autoSync ? 'var(--rock-green)' : 'var(--rock-gold)');
-      if (driveSettings.autoSync && hasValidGoogleToken()) syncUploadToDrive(true);
+      setSyncStateText(
+        driveSettings.autoSync ? "Sync automatico ogni 5s: attivo" : "Sync automatico: disattivato",
+        driveSettings.autoSync ? 'var(--rock-green)' : 'var(--rock-gold)'
+      );
+      if (driveSettings.autoSync && hasValidGoogleToken()) {
+        syncBidirectional(true);
+      }
     }
 
     function getActiveClientId() {
@@ -816,14 +830,9 @@
       }
 
       if (statusEl) {
-        if (isLoggedIn) {
-          const who = googleUserProfile?.email
-            ? `${googleUserProfile.name ? googleUserProfile.name + ' • ' : ''}${googleUserProfile.email}`
-            : 'Account Google connesso';
-          statusEl.innerHTML = `Stato: <strong style="color:var(--rock-green);">Connesso</strong> (${who})`;
-        } else {
-          statusEl.innerHTML = `Stato: <strong style="color:var(--rock-gold);">Non connesso</strong> — accedi per attivare il sync ogni 5s`;
-        }
+        statusEl.innerHTML = isLoggedIn
+          ? `Stato: <strong style="color:var(--rock-green);">Connesso a Google Drive</strong>`
+          : `Stato: <strong style="color:var(--rock-gold);">Non connesso</strong> — accedi per sincronizzare ogni 5s`;
       }
 
       if (loginBtn) { loginBtn.classList.toggle('hidden', isLoggedIn); loginBtn.disabled = isLoggedIn; }
@@ -836,20 +845,80 @@
       else loginGoogleDrive();
     }
 
-    async function fetchGoogleUserInfo() {
-      if (!googleAccessToken) return;
-      try {
-        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        if (res.ok) {
-          googleUserProfile = await res.json();
-          updateDriveAuthUI();
+    function loadGoogleLibrary() {
+      return new Promise((resolve, reject) => {
+        if (window.google?.accounts?.oauth2) {
+          resolve();
+          return;
         }
-      } catch (_) {}
+        let existing = document.querySelector('script[data-google-gis="1"]');
+        if (!existing) {
+          existing = document.createElement("script");
+          existing.src = "https://accounts.google.com/gsi/client";
+          existing.async = true;
+          existing.defer = true;
+          existing.dataset.googleGis = "1";
+          document.head.appendChild(existing);
+        }
+        existing.addEventListener("load", () => {
+          if (window.google?.accounts?.oauth2) resolve();
+          else reject(new Error("Google Identity Services non disponibile"));
+        }, { once: true });
+        existing.addEventListener("error", () => reject(new Error("Errore caricamento libreria Google")), { once: true });
+        setTimeout(() => {
+          if (window.google?.accounts?.oauth2) resolve();
+          else reject(new Error("Timeout caricamento libreria Google"));
+        }, 8000);
+      });
     }
 
-    function ensureGoogleToken(onAuthorized, interactive = true) {
+    function initTokenClient() {
+      const clientId = getActiveClientId();
+      if (!clientId || !window.google?.accounts?.oauth2) return false;
+      try {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: async (tokenResponse) => {
+            if (tokenResponse && tokenResponse.error) {
+              pendingDriveAction = null;
+              updateDriveAuthUI();
+              setSyncStateText("Accesso non completato", 'var(--rock-gold)');
+              return;
+            }
+            if (tokenResponse && tokenResponse.access_token) {
+              googleAccessToken = tokenResponse.access_token;
+              const expiresInSec = Number(tokenResponse.expires_in) || 3600;
+              googleTokenExpiresAt = Date.now() + expiresInSec * 1000;
+              updateDriveAuthUI();
+              showToast("Connesso a Google Drive!");
+              const action = pendingDriveAction;
+              pendingDriveAction = null;
+              if (typeof action === 'function') {
+                await action();
+              } else {
+                await startLiveSync();
+              }
+            }
+          }
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function restoreGoogleSession() {
+      if (!getActiveClientId()) return;
+      if (!tokenClient && !initTokenClient()) return;
+      try {
+        tokenClient.requestAccessToken({ prompt: "none" });
+      } catch (_) {
+        updateDriveAuthUI();
+      }
+    }
+
+    async function ensureGoogleToken(onAuthorized, interactive = true) {
       const clientId = getActiveClientId();
       if (!clientId) {
         if (interactive) {
@@ -860,112 +929,136 @@
       }
 
       if (hasValidGoogleToken()) {
-        if (typeof onAuthorized === 'function') onAuthorized();
+        if (typeof onAuthorized === 'function') await onAuthorized();
         return;
       }
 
-      if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        if (interactive) alert("Servizio Google Identity non ancora caricato. Controlla la connessione e riprova.");
+      try {
+        await loadGoogleLibrary();
+      } catch (err) {
+        if (interactive) alert(err.message);
+        return;
+      }
+
+      if (!tokenClient && !initTokenClient()) {
+        if (interactive) alert("Errore inizializzazione Google Client.");
         return;
       }
 
       pendingDriveAction = typeof onAuthorized === 'function' ? onAuthorized : null;
-
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: DRIVE_SCOPE,
-        callback: async (tokenResponse) => {
-          if (tokenResponse && tokenResponse.error) {
-            pendingDriveAction = null;
-            updateDriveAuthUI();
-            if (interactive) alert("Accesso Google non completato: " + (tokenResponse.error_description || tokenResponse.error));
-            return;
-          }
-          if (tokenResponse && tokenResponse.access_token) {
-            googleAccessToken = tokenResponse.access_token;
-            const expiresInSec = Number(tokenResponse.expires_in) || 3600;
-            googleTokenExpiresAt = Date.now() + expiresInSec * 1000;
-            await fetchGoogleUserInfo();
-            updateDriveAuthUI();
-            if (interactive) showToast("Connesso a Google Drive!");
-            const action = pendingDriveAction;
-            pendingDriveAction = null;
-            if (action) action();
-          }
-        }
-      });
-
-      tokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : '' });
+      tokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : 'none' });
     }
 
     function loginGoogleDrive() {
       driveSettings.autoSync = true;
       persistDriveSettings();
       applyDriveSettingsUI();
-      ensureGoogleToken(() => {
-        syncUploadToDrive(false);
-        startForcedSyncLoop();
-      }, true);
+      ensureGoogleToken(() => startLiveSync(), true);
     }
 
     function logoutGoogleDrive() {
+      clearTimeout(syncDebounceTimer);
       const tokenToRevoke = googleAccessToken;
       googleAccessToken = null;
       googleTokenExpiresAt = 0;
-      googleUserProfile = null;
       pendingDriveAction = null;
+      lastCloudModified = "";
       updateDriveAuthUI();
       setSyncStateText("Sync automatico in pausa (disconnesso)", 'var(--rock-gold)');
-      if (tokenToRevoke && window.google && google.accounts && google.accounts.oauth2 && typeof google.accounts.oauth2.revoke === 'function') {
+      if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
         google.accounts.oauth2.revoke(tokenToRevoke, () => {});
       }
       showToast("Logout effettuato.");
     }
 
+    async function driveApi(url, options = {}) {
+      if (!hasValidGoogleToken()) throw new Error("Sessione Google non attiva.");
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: "Bearer " + googleAccessToken,
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        googleAccessToken = null;
+        googleTokenExpiresAt = 0;
+        updateDriveAuthUI();
+        throw new Error("Sessione Google scaduta.");
+      }
+      if (!res.ok) throw new Error("Errore Google Drive (" + res.status + ")");
+      return res.status === 204 ? null : res.json();
+    }
+
     function buildBackupPayload() {
+      const updatedAtIso = new Date().toISOString();
       return {
         app: "registro_lezioni_musica",
-        updatedAt: new Date().toISOString(),
+        version: 2,
+        updatedAt: updatedAtIso,
+        lastLocalEdit: lastLocalEdit || Date.now(),
         config,
         entries,
         payments
       };
     }
 
-    async function findDriveBackupFileId() {
+    async function findDriveBackupFile() {
       if (driveSettings.fileId) {
-        const checkRes = await fetch(
-          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveSettings.fileId)}?fields=id,trashed`,
-          { headers: { Authorization: `Bearer ${googleAccessToken}` } }
-        );
-        if (checkRes.ok) {
-          const info = await checkRes.json();
-          if (!info.trashed) return info.id;
-        }
+        try {
+          const info = await driveApi(
+            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveSettings.fileId)}?fields=id,name,modifiedTime,trashed`
+          );
+          if (info && !info.trashed) return info;
+        } catch (_) {}
         driveSettings.fileId = null;
         persistDriveSettings();
       }
 
       const q = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
-      const listRes = await fetch(
-        `https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=1`,
-        { headers: { Authorization: `Bearer ${googleAccessToken}` } }
+      const data = await driveApi(
+        `https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=1`
       );
-      if (!listRes.ok) throw new Error(`Errore ricerca file Drive (${listRes.status})`);
-
-      const data = await listRes.json();
-      const foundId = data.files && data.files.length ? data.files[0].id : null;
-      if (foundId) {
-        driveSettings.fileId = foundId;
+      const file = data?.files?.[0] || null;
+      if (file) {
+        driveSettings.fileId = file.id;
         persistDriveSettings();
       }
-      return foundId;
+      return file;
+    }
+
+    function applyCloudPayload(imported, fileMeta, quiet = false) {
+      if (!imported || !imported.config || !imported.entries) return false;
+      config = imported.config;
+      entries = imported.entries;
+      payments = Array.isArray(imported.payments) ? imported.payments : [];
+
+      localStorage.setItem('music_app_config', JSON.stringify(config));
+      localStorage.setItem('music_app_entries', JSON.stringify(entries));
+      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+
+      const cloudEditMs = Number(imported.lastLocalEdit) || Date.parse(imported.updatedAt || fileMeta?.modifiedTime || 0) || Date.now();
+      lastLocalEdit = cloudEditMs;
+      localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit));
+
+      if (fileMeta?.id) driveSettings.fileId = fileMeta.id;
+      lastCloudModified = fileMeta?.modifiedTime || imported.updatedAt || new Date().toISOString();
+      driveSettings.lastSyncAt = new Date().toISOString();
+      persistDriveSettings();
+
+      applyConfig();
+      loadDateData();
+      if (!document.getElementById('tab-summary').classList.contains('hidden')) {
+        renderSummary();
+      }
+      if (!quiet) showToast("Dati sincronizzati da Google Drive!");
+      return true;
     }
 
     async function syncUploadToDrive(silent = false) {
       if (!hasValidGoogleToken()) {
         if (silent) return;
-        ensureGoogleToken(() => syncUploadToDrive(false), true);
+        await ensureGoogleToken(() => syncUploadToDrive(false), true);
         return;
       }
 
@@ -974,12 +1067,13 @@
       setSyncStateText("Sincronizzazione in corso...", 'var(--rock-gold)');
 
       try {
-        const existingId = await findDriveBackupFileId();
-        const jsonString = JSON.stringify(buildBackupPayload(), null, 2);
+        const existingFile = await findDriveBackupFile();
+        const payload = buildBackupPayload();
+        const jsonString = JSON.stringify(payload, null, 2);
 
-        if (existingId) {
+        if (existingFile) {
           const updRes = await fetch(
-            `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media`,
+            `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFile.id)}?uploadType=media`,
             {
               method: 'PATCH',
               headers: {
@@ -990,6 +1084,7 @@
             }
           );
           if (!updRes.ok) throw new Error(`Errore aggiornamento Drive (${updRes.status})`);
+          driveSettings.fileId = existingFile.id;
         } else {
           const metadata = { name: DRIVE_BACKUP_FILENAME, mimeType: 'application/json' };
           const boundary = '-------MusicAppBoundary' + Date.now();
@@ -1013,6 +1108,8 @@
           driveSettings.fileId = created.id;
         }
 
+        const freshFile = await findDriveBackupFile();
+        lastCloudModified = freshFile?.modifiedTime || payload.updatedAt;
         driveSettings.lastSyncAt = new Date().toISOString();
         persistDriveSettings();
         setSyncStateText("Sincronizzato OK (ogni 5s)", 'var(--rock-green)');
@@ -1027,38 +1124,82 @@
 
     async function syncDownloadFromDrive() {
       if (!hasValidGoogleToken()) {
-        ensureGoogleToken(() => syncDownloadFromDrive(), true);
+        await ensureGoogleToken(() => syncDownloadFromDrive(), true);
         return;
       }
+      setSyncStateText("Scaricamento da Drive...", 'var(--rock-gold)');
       try {
-        const fileId = await findDriveBackupFileId();
-        if (!fileId) { alert("Nessun file di backup trovato su Google Drive."); return; }
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        if (!res.ok) throw new Error(`Errore download Drive (${res.status})`);
-        const imported = await res.json();
-        if (!imported || !imported.config || !imported.entries) { alert("File non valido."); return; }
-        config = imported.config;
-        entries = imported.entries;
-        payments = Array.isArray(imported.payments) ? imported.payments : [];
-        localStorage.setItem('music_app_config', JSON.stringify(config));
-        localStorage.setItem('music_app_entries', JSON.stringify(entries));
-        localStorage.setItem('music_app_payments', JSON.stringify(payments));
-        driveSettings.fileId = fileId;
-        driveSettings.lastSyncAt = new Date().toISOString();
-        persistDriveSettings();
-        applyConfig();
-        loadDateData();
-        if (!document.getElementById('tab-summary').classList.contains('hidden')) renderSummary();
-        showToast("Dati scaricati da Google Drive!");
+        const file = await findDriveBackupFile();
+        if (!file) {
+          setSyncStateText("Nessun file trovato su Drive", 'var(--rock-gold)');
+          alert("Nessun file di backup trovato su Google Drive.");
+          return;
+        }
+        const imported = await driveApi(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
+        );
+        if (!applyCloudPayload(imported, file, false)) {
+          alert("File su Google Drive non valido.");
+          return;
+        }
+        setSyncStateText("Scaricato da Drive OK", 'var(--rock-green)');
       } catch (err) {
+        setSyncStateText("Errore download: " + err.message, 'var(--rock-red)');
         alert("Errore download da Google Drive: " + err.message);
       }
     }
 
-    function maybeAutoSyncDrive() {
-      if (driveSettings.autoSync && hasValidGoogleToken()) syncUploadToDrive(true);
+    async function syncBidirectional(silent = true) {
+      if (!hasValidGoogleToken() || isSyncingNow) return;
+      try {
+        const file = await findDriveBackupFile();
+        if (!file) {
+          await syncUploadToDrive(silent);
+          return;
+        }
+        if (file.modifiedTime && file.modifiedTime === lastCloudModified) {
+          if (lastLocalEdit > Date.parse(file.modifiedTime || 0) + 1500) {
+            await syncUploadToDrive(silent);
+          }
+          return;
+        }
+        const imported = await driveApi(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
+        );
+        const cloudEditMs = Number(imported?.lastLocalEdit) || Date.parse(imported?.updatedAt || file.modifiedTime || 0) || 0;
+        if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) {
+          await syncUploadToDrive(silent);
+        } else {
+          applyCloudPayload(imported, file, true);
+          setSyncStateText("Aggiornato da Drive OK (ogni 5s)", 'var(--rock-green)');
+        }
+      } catch (err) {
+        setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)');
+      }
+    }
+
+    async function startLiveSync() {
+      if (!hasValidGoogleToken()) return;
+      try {
+        const file = await findDriveBackupFile();
+        if (file) {
+          const imported = await driveApi(
+            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
+          );
+          const cloudEditMs = Number(imported?.lastLocalEdit) || Date.parse(imported?.updatedAt || file.modifiedTime || 0) || 0;
+          if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) {
+            await syncUploadToDrive(true);
+          } else {
+            applyCloudPayload(imported, file, true);
+            setSyncStateText("Sincronizzato OK (ogni 5s)", 'var(--rock-green)');
+          }
+        } else {
+          await syncUploadToDrive(true);
+        }
+      } catch (err) {
+        setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)');
+      }
+      startSyncLoop();
     }
 
     function changeDate(delta) {
@@ -1088,7 +1229,7 @@
         note: document.getElementById(`${childKey}-note`).value
       };
       localStorage.setItem('music_app_entries', JSON.stringify(entries));
-      maybeAutoSyncDrive();
+      markLocalEditAndSync();
       showToast("Salvataggio completato!");
     }
 
@@ -1212,7 +1353,7 @@
       };
       payments = editingPaymentId ? payments.map(p => p.id === editingPaymentId ? payload : p) : [...payments, payload];
       localStorage.setItem('music_app_payments', JSON.stringify(payments));
-      maybeAutoSyncDrive();
+      markLocalEditAndSync();
       closePaymentModal();
       renderSummary();
       showToast("Pagamento salvato!");
@@ -1222,7 +1363,7 @@
       if (!confirm("Eliminare questo pagamento?")) return;
       payments = payments.filter(p => p.id !== paymentId);
       localStorage.setItem('music_app_payments', JSON.stringify(payments));
-      maybeAutoSyncDrive();
+      markLocalEditAndSync();
       renderSummary();
       showToast("Pagamento eliminato.");
     }
@@ -1364,7 +1505,7 @@
       config.child2.price = parseFloat(document.getElementById('cfg-child2-price').value) || 0;
       localStorage.setItem('music_app_config', JSON.stringify(config));
       applyConfig();
-      maybeAutoSyncDrive();
+      markLocalEditAndSync();
       showToast("Impostazioni salvate!");
     }
 
@@ -1396,7 +1537,10 @@
             localStorage.setItem('music_app_config', JSON.stringify(config));
             localStorage.setItem('music_app_entries', JSON.stringify(entries));
             localStorage.setItem('music_app_payments', JSON.stringify(payments));
-            applyConfig(); loadDateData(); maybeAutoSyncDrive(); showToast("Backup ripristinato!");
+            applyConfig();
+            loadDateData();
+            markLocalEditAndSync();
+            showToast("Backup ripristinato!");
           }
         } catch (_) { alert("File non valido."); }
       };
@@ -1408,7 +1552,9 @@
         entries = {}; payments = [];
         localStorage.removeItem('music_app_entries');
         localStorage.removeItem('music_app_payments');
-        loadDateData(); maybeAutoSyncDrive(); showToast("Dati cancellati.");
+        loadDateData();
+        markLocalEditAndSync();
+        showToast("Dati cancellati.");
       }
     }
   </script>
