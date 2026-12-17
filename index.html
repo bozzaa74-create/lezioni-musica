@@ -197,6 +197,17 @@
       background: rgba(0, 0, 0, 0.85);
     }
 
+    input[type="date"],
+    input[type="month"] {
+      color-scheme: dark;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(1.2);
+      cursor: pointer;
+    }
+
     .btn { 
       width: 100%; 
       background: linear-gradient(180deg, #ff4d4d 0%, #cc0000 100%); 
