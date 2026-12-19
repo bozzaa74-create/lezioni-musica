@@ -302,6 +302,8 @@
     .total-amount { font-size: 26px; font-weight: 700; color: var(--rock-gold); text-shadow: 1px 1px 3px #000; }
 
     .payment-panel { background: rgba(0, 0, 0, 0.62); border: 1.5px solid var(--rock-cyan); border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .credit-box { background: rgba(57, 255, 20, 0.09); border: 1.5px solid var(--rock-green); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .credit-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--rock-green); }
     .unpaid-box { background: rgba(255, 183, 3, 0.12); border: 1.5px dashed var(--rock-gold); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
     .unpaid-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--rock-gold); margin-bottom: 6px; }
     .unpaid-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -309,10 +311,14 @@
     .payment-item { background: rgba(0, 0, 0, 0.68); border: 1px solid var(--rock-border); border-radius: 8px; padding: 10px; margin-top: 8px; }
     .payment-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .payment-amount { font-size: 15px; font-weight: 700; color: var(--rock-green); white-space: nowrap; }
-    .payment-dates { font-size: 11px; color: #e5e5e5; margin-top: 5px; line-height: 1.4; }
-    .recover-cost-badge { display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 700; color: #ff8080; background: rgba(255, 42, 42, 0.22); border: 1px solid var(--rock-red); border-radius: 6px; padding: 3px 7px; }
+    .payment-meta { font-size: 11px; color: #e5e5e5; margin-top: 4px; line-height: 1.35; }
     .edit-pay-btn { background: rgba(0, 240, 255, 0.18); border: 1px solid var(--rock-cyan); color: var(--rock-cyan); border-radius: 6px; padding: 3px 7px; font-size: 11px; cursor: pointer; font-weight: 700; }
     .del-pay-btn { background: rgba(255, 42, 42, 0.22); border: 1px solid var(--rock-red); color: #ff8080; border-radius: 6px; padding: 3px 7px; font-size: 11px; cursor: pointer; font-weight: 700; }
+
+    .package-box { background: rgba(57, 255, 20, 0.08); border: 1.5px solid var(--rock-green); border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+    .package-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .package-grid input { margin-bottom: 4px; }
+    .package-hint { font-size: 11px; color: #d9f99d; line-height: 1.35; }
 
     .lesson-check-card { background: rgba(0, 0, 0, 0.65); border: 1.5px solid var(--rock-border); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; font-size: 12px; }
     .lesson-check-card.selected { border-color: var(--rock-gold); background: rgba(255, 183, 3, 0.14); }
@@ -389,17 +395,37 @@
             <input type="month" id="pay-month" style="margin-bottom:10px;">
           </div>
         </div>
+
+        <div class="package-box">
+          <div style="font-size:11px; font-weight:700; color:var(--rock-green); text-transform:uppercase; margin-bottom:8px;">
+            📦 Pacchetto / Pagamento Anticipato
+          </div>
+          <div class="package-grid">
+            <div>
+              <label style="margin-bottom:4px;">Lezioni Coperte</label>
+              <input type="number" min="0" step="1" id="pay-covered-lessons" value="4" oninput="onCoveredLessonsChange()">
+            </div>
+            <div>
+              <label style="margin-bottom:4px;">Importo Pagato (€)</label>
+              <input type="number" min="0" step="0.50" id="pay-custom-amount" value="90.00" oninput="onCustomAmountChange()">
+            </div>
+          </div>
+          <div id="pay-package-hint" class="package-hint">
+            Credito generato: 0 lezioni residue (verranno scalate alle prossime lezioni).
+          </div>
+        </div>
+
         <label>Nota / Riferimento (opzionale)</label>
-        <input type="text" id="pay-note" placeholder="Es. Pacchetto 4 lezioni nov/dic, bonifico..." style="margin-bottom:12px;">
+        <input type="text" id="pay-note" placeholder="Es. Pacchetto 4 lezioni anticipato, bonifico..." style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <label style="margin-bottom:0; color:var(--rock-cyan);">Solo Lezioni Fatte da Saldare</label>
+          <label style="margin-bottom:0; color:var(--rock-cyan);">Date Lezioni Fatte Collegate</label>
           <button type="button" onclick="selectNextNUnpaid(4)" style="background:rgba(0,0,0,0.75); color:var(--rock-gold); border:1px solid var(--rock-gold); border-radius:6px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">+4 prossime</button>
         </div>
         <div id="pay-lessons-checklist"></div>
       </div>
       <div class="modal-footer">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span id="pay-selected-summary" style="font-size:12px; color:#fff; font-weight:600;">0 lezioni selezionate</span>
+          <span id="pay-selected-summary" style="font-size:12px; color:#fff; font-weight:600;">0 date collegate / 4 coperte</span>
           <span id="pay-calc-amount" style="font-size:20px; font-weight:700; color:var(--rock-green);">€ 0,00</span>
         </div>
         <div id="pay-recover-summary" style="font-size:11px; color:#ff8080; font-weight:700; margin-bottom:10px; min-height:15px;"></div>
@@ -482,6 +508,12 @@
           <div class="stat-box orange" onclick="openDetail(1, 'student_absent')"><div class="stat-num" id="c1-student-absent">0</div><div class="stat-desc">Ass. Alunno</div></div>
         </div>
         <div class="payment-panel">
+          <div class="credit-box">
+            <div class="credit-header">
+              <span id="c1-credit-title">🎟️ Credito lezioni prepagate: 0</span>
+              <button type="button" id="c1-use-credit-btn" onclick="consumeNextCredit(1)" class="btn btn-green btn-sm hidden">Scala 1 lezione</button>
+            </div>
+          </div>
           <div class="unpaid-box">
             <div class="unpaid-header">
               <span id="c1-unpaid-title">⏳ Lezioni fatte da saldare: 0 (€ 0,00)</span>
@@ -512,6 +544,12 @@
           <div class="stat-box orange" onclick="openDetail(2, 'student_absent')"><div class="stat-num" id="c2-student-absent">0</div><div class="stat-desc">Ass. Alunno</div></div>
         </div>
         <div class="payment-panel">
+          <div class="credit-box">
+            <div class="credit-header">
+              <span id="c2-credit-title">🎟️ Credito lezioni prepagate: 0</span>
+              <button type="button" id="c2-use-credit-btn" onclick="consumeNextCredit(2)" class="btn btn-green btn-sm hidden">Scala 1 lezione</button>
+            </div>
+          </div>
           <div class="unpaid-box">
             <div class="unpaid-header">
               <span id="c2-unpaid-title">⏳ Lezioni fatte da saldare: 0 (€ 0,00)</span>
@@ -663,6 +701,7 @@
 
     let entries = JSON.parse(localStorage.getItem('music_app_entries')) || {};
     let payments = JSON.parse(localStorage.getItem('music_app_payments')) || [];
+    let credits = JSON.parse(localStorage.getItem('music_app_credits')) || { child1: 0, child2: 0 };
 
     const savedDriveSettings = JSON.parse(localStorage.getItem('music_app_drive_settings')) || {};
     let driveSettings = {
@@ -684,6 +723,7 @@
 
     let activePaymentChildNum = 1;
     let editingPaymentId = null;
+    let customAmountManuallyEdited = false;
 
     document.addEventListener("DOMContentLoaded", () => {
       const today = new Date().toISOString().split('T')[0];
@@ -697,28 +737,29 @@
 
       if (getActiveClientId()) {
         loadGoogleLibrary().then(() => {
-          if (initTokenClient()) {
-            restoreGoogleSession();
-          }
+          if (initTokenClient()) restoreGoogleSession();
         }).catch(() => {});
       }
 
       startSyncLoop();
     });
 
+    function persistCoreData() {
+      localStorage.setItem('music_app_config', JSON.stringify(config));
+      localStorage.setItem('music_app_entries', JSON.stringify(entries));
+      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      localStorage.setItem('music_app_credits', JSON.stringify(credits));
+    }
+
     function markLocalEditAndSync() {
       lastLocalEdit = Date.now();
       localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit));
-      if (driveSettings.autoSync && hasValidGoogleToken()) {
-        scheduleDriveSync();
-      }
+      if (driveSettings.autoSync && hasValidGoogleToken()) scheduleDriveSync();
     }
 
     function scheduleDriveSync() {
       clearTimeout(syncDebounceTimer);
-      syncDebounceTimer = setTimeout(() => {
-        syncUploadToDrive(true);
-      }, 1200);
+      syncDebounceTimer = setTimeout(() => syncUploadToDrive(true), 1200);
     }
 
     function startSyncLoop() {
@@ -732,10 +773,7 @@
 
     function setSyncStateText(text, color = 'var(--rock-cyan)') {
       const el = document.getElementById('drive-sync-state');
-      if (el) {
-        el.innerText = text;
-        el.style.color = color;
-      }
+      if (el) { el.innerText = text; el.style.color = color; }
     }
 
     function showToast(msg) {
@@ -818,17 +856,12 @@
         driveSettings.autoSync ? "Sync automatico ogni 5s: attivo" : "Sync automatico: disattivato",
         driveSettings.autoSync ? 'var(--rock-green)' : 'var(--rock-gold)'
       );
-      if (driveSettings.autoSync && hasValidGoogleToken()) {
-        syncBidirectional(true);
-      }
+      if (driveSettings.autoSync && hasValidGoogleToken()) syncBidirectional(true);
     }
 
     function getActiveClientId() {
       const fromInput = (document.getElementById('cfg-google-client-id')?.value || '').trim();
-      if (fromInput) {
-        driveSettings.clientId = fromInput;
-        persistDriveSettings();
-      }
+      if (fromInput) { driveSettings.clientId = fromInput; persistDriveSettings(); }
       return (driveSettings.clientId || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
     }
 
@@ -848,13 +881,11 @@
         headerBtn.innerText = isLoggedIn ? '🚪 Logout' : '🔐 Login Drive';
         headerBtn.classList.toggle('logged-in', isLoggedIn);
       }
-
       if (statusEl) {
         statusEl.innerHTML = isLoggedIn
           ? `Stato: <strong style="color:var(--rock-green);">Connesso a Google Drive</strong>`
           : `Stato: <strong style="color:var(--rock-gold);">Non connesso</strong> — accedi per sincronizzare ogni 5s`;
       }
-
       if (loginBtn) { loginBtn.classList.toggle('hidden', isLoggedIn); loginBtn.disabled = isLoggedIn; }
       if (logoutBtn) { logoutBtn.classList.toggle('hidden', !isLoggedIn); logoutBtn.disabled = !isLoggedIn; }
       if (clientIdSection) { clientIdSection.classList.toggle('hidden', isLoggedIn); }
@@ -867,10 +898,7 @@
 
     function loadGoogleLibrary() {
       return new Promise((resolve, reject) => {
-        if (window.google?.accounts?.oauth2) {
-          resolve();
-          return;
-        }
+        if (window.google?.accounts?.oauth2) { resolve(); return; }
         let existing = document.querySelector('script[data-google-gis="1"]');
         if (!existing) {
           existing = document.createElement("script");
@@ -880,15 +908,9 @@
           existing.dataset.googleGis = "1";
           document.head.appendChild(existing);
         }
-        existing.addEventListener("load", () => {
-          if (window.google?.accounts?.oauth2) resolve();
-          else reject(new Error("Google Identity Services non disponibile"));
-        }, { once: true });
+        existing.addEventListener("load", () => window.google?.accounts?.oauth2 ? resolve() : reject(new Error("GIS non disponibile")), { once: true });
         existing.addEventListener("error", () => reject(new Error("Errore caricamento libreria Google")), { once: true });
-        setTimeout(() => {
-          if (window.google?.accounts?.oauth2) resolve();
-          else reject(new Error("Timeout caricamento libreria Google"));
-        }, 8000);
+        setTimeout(() => window.google?.accounts?.oauth2 ? resolve() : reject(new Error("Timeout caricamento libreria Google")), 8000);
       });
     }
 
@@ -914,57 +936,30 @@
               showToast("Connesso a Google Drive!");
               const action = pendingDriveAction;
               pendingDriveAction = null;
-              if (typeof action === 'function') {
-                await action();
-              } else {
-                await startLiveSync();
-              }
+              if (typeof action === 'function') await action();
+              else await startLiveSync();
             }
           }
         });
         return true;
-      } catch (_) {
-        return false;
-      }
+      } catch (_) { return false; }
     }
 
     function restoreGoogleSession() {
       if (!getActiveClientId()) return;
       if (!tokenClient && !initTokenClient()) return;
-      try {
-        tokenClient.requestAccessToken({ prompt: "none" });
-      } catch (_) {
-        updateDriveAuthUI();
-      }
+      try { tokenClient.requestAccessToken({ prompt: "none" }); } catch (_) { updateDriveAuthUI(); }
     }
 
     async function ensureGoogleToken(onAuthorized, interactive = true) {
       const clientId = getActiveClientId();
       if (!clientId) {
-        if (interactive) {
-          switchTab('options');
-          alert("Inserisci prima il tuo Google Client ID nella sezione 'Login & Google Drive' in Opzioni.");
-        }
+        if (interactive) { switchTab('options'); alert("Inserisci prima il tuo Google Client ID."); }
         return;
       }
-
-      if (hasValidGoogleToken()) {
-        if (typeof onAuthorized === 'function') await onAuthorized();
-        return;
-      }
-
-      try {
-        await loadGoogleLibrary();
-      } catch (err) {
-        if (interactive) alert(err.message);
-        return;
-      }
-
-      if (!tokenClient && !initTokenClient()) {
-        if (interactive) alert("Errore inizializzazione Google Client.");
-        return;
-      }
-
+      if (hasValidGoogleToken()) { if (typeof onAuthorized === 'function') await onAuthorized(); return; }
+      try { await loadGoogleLibrary(); } catch (err) { if (interactive) alert(err.message); return; }
+      if (!tokenClient && !initTokenClient()) { if (interactive) alert("Errore inizializzazione Google Client."); return; }
       pendingDriveAction = typeof onAuthorized === 'function' ? onAuthorized : null;
       tokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : 'none' });
     }
@@ -993,17 +988,9 @@
 
     async function driveApi(url, options = {}) {
       if (!hasValidGoogleToken()) throw new Error("Sessione Google non attiva.");
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          Authorization: "Bearer " + googleAccessToken,
-          ...(options.headers || {})
-        }
-      });
+      const res = await fetch(url, { ...options, headers: { Authorization: "Bearer " + googleAccessToken, ...(options.headers || {}) } });
       if (res.status === 401) {
-        googleAccessToken = null;
-        googleTokenExpiresAt = 0;
-        updateDriveAuthUI();
+        googleAccessToken = null; googleTokenExpiresAt = 0; updateDriveAuthUI();
         throw new Error("Sessione Google scaduta.");
       }
       if (!res.ok) throw new Error("Errore Google Drive (" + res.status + ")");
@@ -1014,36 +1001,26 @@
       const updatedAtIso = new Date().toISOString();
       return {
         app: "registro_lezioni_musica",
-        version: 2,
+        version: 3,
         updatedAt: updatedAtIso,
         lastLocalEdit: lastLocalEdit || Date.now(),
-        config,
-        entries,
-        payments
+        config, entries, payments, credits
       };
     }
 
     async function findDriveBackupFile() {
       if (driveSettings.fileId) {
         try {
-          const info = await driveApi(
-            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveSettings.fileId)}?fields=id,name,modifiedTime,trashed`
-          );
+          const info = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveSettings.fileId)}?fields=id,name,modifiedTime,trashed`);
           if (info && !info.trashed) return info;
         } catch (_) {}
         driveSettings.fileId = null;
         persistDriveSettings();
       }
-
       const q = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
-      const data = await driveApi(
-        `https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=1`
-      );
+      const data = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=1`);
       const file = data?.files?.[0] || null;
-      if (file) {
-        driveSettings.fileId = file.id;
-        persistDriveSettings();
-      }
+      if (file) { driveSettings.fileId = file.id; persistDriveSettings(); }
       return file;
     }
 
@@ -1052,10 +1029,11 @@
       config = imported.config;
       entries = imported.entries;
       payments = Array.isArray(imported.payments) ? imported.payments : [];
+      credits = imported.credits && typeof imported.credits === 'object'
+        ? { child1: Number(imported.credits.child1) || 0, child2: Number(imported.credits.child2) || 0 }
+        : { child1: 0, child2: 0 };
 
-      localStorage.setItem('music_app_config', JSON.stringify(config));
-      localStorage.setItem('music_app_entries', JSON.stringify(entries));
-      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      persistCoreData();
 
       const cloudEditMs = Number(imported.lastLocalEdit) || Date.parse(imported.updatedAt || fileMeta?.modifiedTime || 0) || Date.now();
       lastLocalEdit = cloudEditMs;
@@ -1068,9 +1046,7 @@
 
       applyConfig();
       loadDateData();
-      if (!document.getElementById('tab-summary').classList.contains('hidden')) {
-        renderSummary();
-      }
+      if (!document.getElementById('tab-summary').classList.contains('hidden')) renderSummary();
       if (!quiet) showToast("Dati sincronizzati da Google Drive!");
       return true;
     }
@@ -1081,53 +1057,30 @@
         await ensureGoogleToken(() => syncUploadToDrive(false), true);
         return;
       }
-
       if (isSyncingNow) return;
       isSyncingNow = true;
       setSyncStateText("Sincronizzazione in corso...", 'var(--rock-gold)');
-
       try {
         const existingFile = await findDriveBackupFile();
         const payload = buildBackupPayload();
         const jsonString = JSON.stringify(payload, null, 2);
-
         if (existingFile) {
-          const updRes = await fetch(
-            `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFile.id)}?uploadType=media`,
-            {
-              method: 'PATCH',
-              headers: {
-                Authorization: `Bearer ${googleAccessToken}`,
-                'Content-Type': 'application/json'
-              },
-              body: jsonString
-            }
-          );
+          const updRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFile.id)}?uploadType=media`, {
+            method: 'PATCH', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' }, body: jsonString
+          });
           if (!updRes.ok) throw new Error(`Errore aggiornamento Drive (${updRes.status})`);
           driveSettings.fileId = existingFile.id;
         } else {
           const metadata = { name: DRIVE_BACKUP_FILENAME, mimeType: 'application/json' };
           const boundary = '-------MusicAppBoundary' + Date.now();
-          const multipartBody =
-            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonString}\r\n--${boundary}--`;
-
-          const createRes = await fetch(
-            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
-            {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${googleAccessToken}`,
-                'Content-Type': `multipart/related; boundary="${boundary}"`
-              },
-              body: multipartBody
-            }
-          );
+          const multipartBody = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonString}\r\n--${boundary}--`;
+          const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+            method: 'POST', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary="${boundary}"` }, body: multipartBody
+          });
           if (!createRes.ok) throw new Error(`Errore creazione file Drive (${createRes.status})`);
           const created = await createRes.json();
           driveSettings.fileId = created.id;
         }
-
         const freshFile = await findDriveBackupFile();
         lastCloudModified = freshFile?.modifiedTime || payload.updatedAt;
         driveSettings.lastSyncAt = new Date().toISOString();
@@ -1137,31 +1090,17 @@
       } catch (err) {
         setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)');
         if (!silent) alert("Errore salvataggio su Google Drive: " + err.message);
-      } finally {
-        isSyncingNow = false;
-      }
+      } finally { isSyncingNow = false; }
     }
 
     async function syncDownloadFromDrive() {
-      if (!hasValidGoogleToken()) {
-        await ensureGoogleToken(() => syncDownloadFromDrive(), true);
-        return;
-      }
+      if (!hasValidGoogleToken()) { await ensureGoogleToken(() => syncDownloadFromDrive(), true); return; }
       setSyncStateText("Scaricamento da Drive...", 'var(--rock-gold)');
       try {
         const file = await findDriveBackupFile();
-        if (!file) {
-          setSyncStateText("Nessun file trovato su Drive", 'var(--rock-gold)');
-          alert("Nessun file di backup trovato su Google Drive.");
-          return;
-        }
-        const imported = await driveApi(
-          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
-        );
-        if (!applyCloudPayload(imported, file, false)) {
-          alert("File su Google Drive non valido.");
-          return;
-        }
+        if (!file) { setSyncStateText("Nessun file trovato su Drive", 'var(--rock-gold)'); alert("Nessun file di backup trovato su Google Drive."); return; }
+        const imported = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+        if (!applyCloudPayload(imported, file, false)) { alert("File su Google Drive non valido."); return; }
         setSyncStateText("Scaricato da Drive OK", 'var(--rock-green)');
       } catch (err) {
         setSyncStateText("Errore download: " + err.message, 'var(--rock-red)');
@@ -1173,29 +1112,16 @@
       if (!hasValidGoogleToken() || isSyncingNow) return;
       try {
         const file = await findDriveBackupFile();
-        if (!file) {
-          await syncUploadToDrive(silent);
-          return;
-        }
+        if (!file) { await syncUploadToDrive(silent); return; }
         if (file.modifiedTime && file.modifiedTime === lastCloudModified) {
-          if (lastLocalEdit > Date.parse(file.modifiedTime || 0) + 1500) {
-            await syncUploadToDrive(silent);
-          }
+          if (lastLocalEdit > Date.parse(file.modifiedTime || 0) + 1500) await syncUploadToDrive(silent);
           return;
         }
-        const imported = await driveApi(
-          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
-        );
+        const imported = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
         const cloudEditMs = Number(imported?.lastLocalEdit) || Date.parse(imported?.updatedAt || file.modifiedTime || 0) || 0;
-        if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) {
-          await syncUploadToDrive(silent);
-        } else {
-          applyCloudPayload(imported, file, true);
-          setSyncStateText("Aggiornato da Drive OK (ogni 5s)", 'var(--rock-green)');
-        }
-      } catch (err) {
-        setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)');
-      }
+        if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) await syncUploadToDrive(silent);
+        else { applyCloudPayload(imported, file, true); setSyncStateText("Aggiornato da Drive OK (ogni 5s)", 'var(--rock-green)'); }
+      } catch (err) { setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)'); }
     }
 
     async function startLiveSync() {
@@ -1203,22 +1129,12 @@
       try {
         const file = await findDriveBackupFile();
         if (file) {
-          const imported = await driveApi(
-            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
-          );
+          const imported = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
           const cloudEditMs = Number(imported?.lastLocalEdit) || Date.parse(imported?.updatedAt || file.modifiedTime || 0) || 0;
-          if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) {
-            await syncUploadToDrive(true);
-          } else {
-            applyCloudPayload(imported, file, true);
-            setSyncStateText("Sincronizzato OK (ogni 5s)", 'var(--rock-green)');
-          }
-        } else {
-          await syncUploadToDrive(true);
-        }
-      } catch (err) {
-        setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)');
-      }
+          if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) await syncUploadToDrive(true);
+          else { applyCloudPayload(imported, file, true); setSyncStateText("Sincronizzato OK (ogni 5s)", 'var(--rock-green)'); }
+        } else { await syncUploadToDrive(true); }
+      } catch (err) { setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)'); }
       startSyncLoop();
     }
 
@@ -1248,7 +1164,7 @@
         status: document.getElementById(`${childKey}-status`).value,
         note: document.getElementById(`${childKey}-note`).value
       };
-      localStorage.setItem('music_app_entries', JSON.stringify(entries));
+      persistCoreData();
       markLocalEditAndSync();
       showToast("Salvataggio completato!");
     }
@@ -1287,14 +1203,16 @@
       const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
       const today = new Date().toISOString().split('T')[0];
       const selectedMonth = document.getElementById('summary-month').value || today.substring(0, 7);
+
       document.getElementById('pay-modal-title').innerText = existingPayment ? `✏️ Modifica Pagamento - ${childCfg.name}` : `💳 Pagamento - ${childCfg.name}`;
       document.getElementById('pay-date').value = existingPayment?.payDate || today;
       document.getElementById('pay-month').value = existingPayment?.month || selectedMonth;
       document.getElementById('pay-note').value = existingPayment?.note || '';
+
       const availableDone = getAvailableDoneLessonsForPayment(activePaymentChildNum, existingPayment);
       const checklistEl = document.getElementById('pay-lessons-checklist');
       if (!availableDone.length) {
-        checklistEl.innerHTML = `<div style="color:#fff; font-style:italic; padding:8px 0;">Nessuna lezione fatta disponibile.</div>`;
+        checklistEl.innerHTML = `<div style="color:#fff; font-style:italic; padding:8px 0;">Nessuna lezione fatta disponibile (puoi comunque registrare un pacchetto anticipato).</div>`;
       } else {
         const preselectCount = existingPayment ? 0 : Math.min(4, availableDone.length);
         checklistEl.innerHTML = availableDone.map((item, idx) => {
@@ -1303,7 +1221,7 @@
           return `<div class="lesson-check-card ${checked ? 'selected' : ''}" id="pay-row-${idx}">
             <label class="lesson-check-top" style="margin:0; text-transform:none; letter-spacing:0;">
               <div style="display:flex; align-items:center; gap:8px;">
-                <input type="checkbox" class="pay-lesson-cb" data-date="${item.date}" ${checked ? 'checked' : ''} onchange="updatePaymentCalc()">
+                <input type="checkbox" class="pay-lesson-cb" data-date="${item.date}" ${checked ? 'checked' : ''} onchange="onLessonChecklistChange()">
                 <div><strong>${item.formattedDate}</strong> (${item.month})<br><span style="font-size:11px; color:#e5e5e5;">🟢 Fatta</span></div>
               </div>
               <span style="font-weight:700; color:var(--rock-gold);">€ ${childCfg.price.toFixed(2)}</span>
@@ -1315,15 +1233,61 @@
           </div>`;
         }).join('');
       }
+
+      const defaultCovered = existingPayment
+        ? (typeof existingPayment.coveredLessons === 'number' ? existingPayment.coveredLessons : Math.max(availableDone.filter(x => x.alreadyInThisPayment).length, 4))
+        : 4;
+      const defaultAmount = existingPayment
+        ? Number(existingPayment.amount) || (defaultCovered * childCfg.price)
+        : (defaultCovered * childCfg.price);
+
+      customAmountManuallyEdited = !!existingPayment;
+      document.getElementById('pay-covered-lessons').value = defaultCovered;
+      document.getElementById('pay-custom-amount').value = Number(defaultAmount).toFixed(2);
+
       updatePaymentCalc();
       document.getElementById('payment-modal').classList.add('show');
+    }
+
+    function onLessonChecklistChange() {
+      const count = document.querySelectorAll('.pay-lesson-cb:checked').length;
+      const coveredInput = document.getElementById('pay-covered-lessons');
+      const currentCovered = parseInt(coveredInput.value, 10) || 0;
+      if (!editingPaymentId && count > currentCovered) {
+        coveredInput.value = count;
+      }
+      if (!customAmountManuallyEdited) {
+        const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
+        const cov = parseInt(coveredInput.value, 10) || 0;
+        document.getElementById('pay-custom-amount').value = (cov * childCfg.price).toFixed(2);
+      }
+      updatePaymentCalc();
+    }
+
+    function onCoveredLessonsChange() {
+      const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
+      const cov = Math.max(0, parseInt(document.getElementById('pay-covered-lessons').value, 10) || 0);
+      if (!customAmountManuallyEdited) {
+        document.getElementById('pay-custom-amount').value = (cov * childCfg.price).toFixed(2);
+      }
+      updatePaymentCalc();
+    }
+
+    function onCustomAmountChange() {
+      customAmountManuallyEdited = true;
+      updatePaymentCalc();
     }
 
     function selectNextNUnpaid(n) {
       const cbs = Array.from(document.querySelectorAll('.pay-lesson-cb'));
       let selected = 0;
-      cbs.forEach((cb, idx) => { cb.checked = selected < n; if (cb.checked) selected++; const row = document.getElementById(`pay-row-${idx}`); if (row) row.classList.toggle('selected', cb.checked); });
-      updatePaymentCalc();
+      cbs.forEach((cb, idx) => {
+        cb.checked = selected < n;
+        if (cb.checked) selected++;
+        const row = document.getElementById(`pay-row-${idx}`);
+        if (row) row.classList.toggle('selected', cb.checked);
+      });
+      onLessonChecklistChange();
     }
 
     function updatePaymentCalc() {
@@ -1339,15 +1303,29 @@
         const row = document.getElementById(`pay-row-${idx}`); if (row) row.classList.toggle('selected', cb.checked);
         const tagEl = document.getElementById(`pay-recover-tag-${idx}`); if (tagEl) tagEl.innerText = isNotDone ? `Recupero: € ${childCfg.price.toFixed(2)}` : '';
       });
-      document.getElementById('pay-selected-summary').innerText = `${count} lezioni × € ${childCfg.price.toFixed(2)}`;
-      document.getElementById('pay-calc-amount').innerText = `€ ${(count * childCfg.price).toFixed(2)}`;
+
+      const covered = Math.max(0, parseInt(document.getElementById('pay-covered-lessons').value, 10) || 0);
+      const amount = Math.max(0, parseFloat(document.getElementById('pay-custom-amount').value) || 0);
+      const creditDelta = Math.max(0, covered - count);
+
+      document.getElementById('pay-package-hint').innerText = creditDelta > 0
+        ? `Credito generato: ${creditDelta} ${creditDelta === 1 ? 'lezione' : 'lezioni'} in anticipo (verranno scalate alle prossime lezioni).`
+        : `Nessun credito extra: le ${covered} lezioni coperte corrispondono alle date collegate.`;
+
+      document.getElementById('pay-selected-summary').innerText = `${count} date collegate • ${covered} coperte`;
+      document.getElementById('pay-calc-amount').innerText = `€ ${amount.toFixed(2)}`;
       document.getElementById('pay-recover-summary').innerText = notDoneCount > 0 ? `⚠️ Pagate ma non fatte: ${notDoneCount} • € ${(notDoneCount * childCfg.price).toFixed(2)}` : '';
     }
 
-    function closePaymentModal() { editingPaymentId = null; document.getElementById('payment-modal').classList.remove('show'); }
+    function closePaymentModal() {
+      editingPaymentId = null;
+      customAmountManuallyEdited = false;
+      document.getElementById('payment-modal').classList.remove('show');
+    }
 
     function confirmPayment() {
       const childCfg = activePaymentChildNum === 1 ? config.child1 : config.child2;
+      const childKey = `child${activePaymentChildNum}`;
       const cbs = Array.from(document.querySelectorAll('.pay-lesson-cb'));
       const notDoneCbs = Array.from(document.querySelectorAll('.pay-not-done-cb'));
       const selectedDates = [], paidNotDoneDates = [];
@@ -1357,7 +1335,18 @@
           if (notDoneCbs[idx]?.checked) paidNotDoneDates.push(cb.getAttribute('data-date'));
         }
       });
-      if (!selectedDates.length) { alert("Seleziona almeno una lezione."); return; }
+
+      const coveredLessons = Math.max(0, parseInt(document.getElementById('pay-covered-lessons').value, 10) || 0);
+      const amount = Math.max(0, parseFloat(document.getElementById('pay-custom-amount').value) || 0);
+      if (coveredLessons === 0 && selectedDates.length === 0 && amount === 0) {
+        alert("Inserisci un importo o seleziona almeno una lezione.");
+        return;
+      }
+
+      const prevPayment = editingPaymentId ? payments.find(p => p.id === editingPaymentId) : null;
+      const prevCreditDelta = prevPayment ? (Number(prevPayment.creditDelta) || 0) : 0;
+      const newCreditDelta = Math.max(0, coveredLessons - selectedDates.length);
+
       const payDate = document.getElementById('pay-date').value || new Date().toISOString().split('T')[0];
       const payload = {
         id: editingPaymentId || ('pay_' + Date.now()),
@@ -1366,33 +1355,79 @@
         month: document.getElementById('pay-month').value || payDate.substring(0, 7),
         lessonDates: selectedDates.sort(),
         paidNotDoneDates: paidNotDoneDates.sort(),
+        coveredLessons,
+        creditDelta: newCreditDelta,
         recoverCost: paidNotDoneDates.length * childCfg.price,
-        unitPrice: childCfg.price,
-        amount: selectedDates.length * childCfg.price,
+        unitPrice: coveredLessons > 0 ? amount / coveredLessons : childCfg.price,
+        amount,
         note: (document.getElementById('pay-note').value || '').trim()
       };
+
       payments = editingPaymentId ? payments.map(p => p.id === editingPaymentId ? payload : p) : [...payments, payload];
-      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      credits[childKey] = Math.max(0, (Number(credits[childKey]) || 0) - prevCreditDelta + newCreditDelta);
+
+      persistCoreData();
       markLocalEditAndSync();
       closePaymentModal();
       renderSummary();
-      showToast("Pagamento salvato!");
+      showToast(newCreditDelta > 0 ? `Salvato! +${newCreditDelta} credito lezione.` : "Pagamento salvato!");
+    }
+
+    function consumeNextCredit(childNum) {
+      const childKey = `child${childNum}`;
+      const availableCredit = Number(credits[childKey]) || 0;
+      if (availableCredit <= 0) return;
+
+      const unpaid = getUnpaidDoneLessons(childNum);
+      if (!unpaid.length) {
+        alert("Nessuna lezione fatta da saldare su cui scalare il credito.");
+        return;
+      }
+
+      const nextLesson = unpaid[0];
+      const childCfg = childNum === 1 ? config.child1 : config.child2;
+      const today = new Date().toISOString().split('T')[0];
+
+      payments.push({
+        id: 'pay_credit_' + Date.now(),
+        childNum,
+        payDate: today,
+        month: nextLesson.month || today.substring(0, 7),
+        lessonDates: [nextLesson.date],
+        paidNotDoneDates: [],
+        coveredLessons: 1,
+        creditDelta: 0,
+        usedCredit: true,
+        recoverCost: 0,
+        unitPrice: childCfg.price,
+        amount: 0,
+        note: `Scalato 1 credito prepagato (${nextLesson.formattedDate})`
+      });
+
+      credits[childKey] = availableCredit - 1;
+      persistCoreData();
+      markLocalEditAndSync();
+      renderSummary();
+      showToast(`Scalato 1 credito su ${nextLesson.formattedDate}!`);
     }
 
     function deletePayment(paymentId) {
+      const target = payments.find(p => p.id === paymentId);
+      if (!target) return;
       if (!confirm("Eliminare questo pagamento?")) return;
+
+      const childKey = `child${target.childNum}`;
+      if (target.usedCredit) {
+        credits[childKey] = (Number(credits[childKey]) || 0) + 1;
+      } else if (target.creditDelta) {
+        credits[childKey] = Math.max(0, (Number(credits[childKey]) || 0) - (Number(target.creditDelta) || 0));
+      }
+
       payments = payments.filter(p => p.id !== paymentId);
-      localStorage.setItem('music_app_payments', JSON.stringify(payments));
+      persistCoreData();
       markLocalEditAndSync();
       renderSummary();
       showToast("Pagamento eliminato.");
-    }
-
-    function getPaymentRecoverCost(p, childNum) {
-      if (typeof p.recoverCost === 'number') return p.recoverCost;
-      const ndCount = Array.isArray(p.paidNotDoneDates) ? p.paidNotDoneDates.length : 0;
-      const price = typeof p.unitPrice === 'number' ? p.unitPrice : (childNum === 1 ? config.child1.price : config.child2.price);
-      return ndCount * price;
     }
 
     function renderSummary() {
@@ -1461,7 +1496,16 @@
       document.getElementById('c2-maestro-absent').innerText = c2.maestroAbsent;
       document.getElementById('c2-student-absent').innerText = c2.studentAbsent;
 
-      const c1Unpaid = getUnpaidDoneLessons(1), c2Unpaid = getUnpaidDoneLessons(2);
+      const c1Credit = Number(credits.child1) || 0;
+      const c2Credit = Number(credits.child2) || 0;
+      const c1Unpaid = getUnpaidDoneLessons(1);
+      const c2Unpaid = getUnpaidDoneLessons(2);
+
+      document.getElementById('c1-credit-title').innerText = `🎟️ Credito lezioni prepagate: ${c1Credit}`;
+      document.getElementById('c2-credit-title').innerText = `🎟️ Credito lezioni prepagate: ${c2Credit}`;
+      document.getElementById('c1-use-credit-btn').classList.toggle('hidden', !(c1Credit > 0 && c1Unpaid.length > 0));
+      document.getElementById('c2-use-credit-btn').classList.toggle('hidden', !(c2Credit > 0 && c2Unpaid.length > 0));
+
       document.getElementById('c1-unpaid-title').innerText = `⏳ Da saldare: ${c1Unpaid.length} (€ ${(c1Unpaid.length * config.child1.price).toFixed(2)})`;
       document.getElementById('c2-unpaid-title').innerText = `⏳ Da saldare: ${c2Unpaid.length} (€ ${(c2Unpaid.length * config.child2.price).toFixed(2)})`;
       document.getElementById('c1-unpaid-chips').innerHTML = c1Unpaid.map(i => `<span class="date-chip">${i.formattedDate}</span>`).join('') || 'Nessuna';
@@ -1471,12 +1515,31 @@
       const c2MP = payments.filter(p => p.childNum === 2 && (!monthStr || p.month === monthStr));
       const c1Sum = c1MP.reduce((s, p) => s + (Number(p.amount) || 0), 0);
       const c2Sum = c2MP.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
       document.getElementById('summary-child1-paid-month').innerText = `€ ${c1Sum.toFixed(2)}`;
       document.getElementById('summary-child2-paid-month').innerText = `€ ${c2Sum.toFixed(2)}`;
-      document.getElementById('c1-month-payments').innerHTML = c1MP.map(p => `<div class="payment-item"><div class="payment-item-top"><strong>${p.payDate}</strong><span class="payment-amount">€ ${Number(p.amount).toFixed(2)}</span></div></div>`).join('') || 'Nessuno';
-      document.getElementById('c2-month-payments').innerHTML = c2MP.map(p => `<div class="payment-item"><div class="payment-item-top"><strong>${p.payDate}</strong><span class="payment-amount">€ ${Number(p.amount).toFixed(2)}</span></div></div>`).join('') || 'Nessuno';
+
+      const renderPayItem = (p) => {
+        const extra = p.creditDelta ? ` • +${p.creditDelta} credito` : (p.usedCredit ? ' • scalato da credito' : '');
+        return `<div class="payment-item">
+          <div class="payment-item-top">
+            <strong>${p.payDate}</strong>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="payment-amount">€ ${Number(p.amount).toFixed(2)}</span>
+              <button type="button" class="edit-pay-btn" onclick="openPaymentModal(${p.childNum}, '${p.id}')">✏️</button>
+              <button type="button" class="del-pay-btn" onclick="deletePayment('${p.id}')">✕</button>
+            </div>
+          </div>
+          <div class="payment-meta">${(p.lessonDates || []).length} date${extra}${p.note ? ' • ' + p.note : ''}</div>
+        </div>`;
+      };
+
+      document.getElementById('c1-month-payments').innerHTML = c1MP.map(renderPayItem).join('') || 'Nessuno';
+      document.getElementById('c2-month-payments').innerHTML = c2MP.map(renderPayItem).join('') || 'Nessuno';
       document.getElementById('grand-total-price').innerText = `€ ${(c1Sum + c2Sum).toFixed(2)}`;
+      document.getElementById('month-unpaid-summary').innerText = `Crediti residui: ${c1Credit + c2Credit} lez. • Da saldare: € ${(c1Unpaid.length * config.child1.price + c2Unpaid.length * config.child2.price).toFixed(2)}`;
       document.getElementById('monthly-history-list').innerHTML = historyHtml || 'Nessuna lezione.';
+
       document.getElementById('all-c1-done').innerText = allC1.done;
       document.getElementById('all-c1-recover').innerText = allC1.recover;
       document.getElementById('all-c1-paid').innerText = allC1.paidNotDone;
@@ -1488,7 +1551,11 @@
       document.getElementById('all-c2-maestro').innerText = allC2.maestroAbsent;
       document.getElementById('all-c2-student').innerText = allC2.studentAbsent;
       document.getElementById('alltime-grand-total').innerText = `€ ${payments.reduce((s, p) => s + (Number(p.amount) || 0), 0).toFixed(2)}`;
-      document.getElementById('all-payments-history').innerHTML = [...payments].sort((a,b) => (b.payDate||'').localeCompare(a.payDate||'')).map(p => `<div class="payment-item"><div class="payment-item-top"><strong>${p.childNum===1?config.child1.name:config.child2.name} • ${p.payDate}</strong><span class="payment-amount">€ ${Number(p.amount).toFixed(2)}</span></div></div>`).join('') || 'Nessun pagamento.';
+
+      document.getElementById('all-payments-history').innerHTML = [...payments]
+        .sort((a, b) => (b.payDate || '').localeCompare(a.payDate || ''))
+        .map(p => `<div class="payment-item"><div class="payment-item-top"><strong>${p.childNum === 1 ? config.child1.name : config.child2.name} • ${p.payDate}</strong><span class="payment-amount">€ ${Number(p.amount).toFixed(2)}</span></div><div class="payment-meta">${p.note || ((p.lessonDates || []).length + ' lezioni')}</div></div>`)
+        .join('') || 'Nessun pagamento.';
     }
 
     function openDetail(childNum, statusType) {
@@ -1523,7 +1590,7 @@
       config.child2.name = document.getElementById('cfg-child2-name').value || "Bambino 2";
       config.child2.instrument = document.getElementById('cfg-child2-instr').value || "Chitarra";
       config.child2.price = parseFloat(document.getElementById('cfg-child2-price').value) || 0;
-      localStorage.setItem('music_app_config', JSON.stringify(config));
+      persistCoreData();
       applyConfig();
       markLocalEditAndSync();
       showToast("Impostazioni salvate!");
@@ -1540,7 +1607,7 @@
 
     function exportData() {
       const a = document.createElement('a');
-      a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ config, entries, payments }));
+      a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ config, entries, payments, credits }));
       a.download = "backup_lezioni_musica.json";
       a.click();
     }
@@ -1553,10 +1620,13 @@
         try {
           const data = JSON.parse(e.target.result);
           if (data.config && data.entries) {
-            config = data.config; entries = data.entries; payments = data.payments || [];
-            localStorage.setItem('music_app_config', JSON.stringify(config));
-            localStorage.setItem('music_app_entries', JSON.stringify(entries));
-            localStorage.setItem('music_app_payments', JSON.stringify(payments));
+            config = data.config;
+            entries = data.entries;
+            payments = data.payments || [];
+            credits = data.credits && typeof data.credits === 'object'
+              ? { child1: Number(data.credits.child1) || 0, child2: Number(data.credits.child2) || 0 }
+              : { child1: 0, child2: 0 };
+            persistCoreData();
             applyConfig();
             loadDateData();
             markLocalEditAndSync();
@@ -1569,9 +1639,10 @@
 
     function clearData() {
       if (confirm("Cancellare tutti i dati?")) {
-        entries = {}; payments = [];
+        entries = {}; payments = []; credits = { child1: 0, child2: 0 };
         localStorage.removeItem('music_app_entries');
         localStorage.removeItem('music_app_payments');
+        localStorage.removeItem('music_app_credits');
         loadDateData();
         markLocalEditAndSync();
         showToast("Dati cancellati.");
