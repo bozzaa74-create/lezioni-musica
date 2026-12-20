@@ -320,6 +320,17 @@
     .package-grid input { margin-bottom: 4px; }
     .package-hint { font-size: 11px; color: #d9f99d; line-height: 1.35; }
 
+    .countdown-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
     .lesson-check-card { background: rgba(0, 0, 0, 0.65); border: 1.5px solid var(--rock-border); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; font-size: 12px; }
     .lesson-check-card.selected { border-color: var(--rock-gold); background: rgba(255, 183, 3, 0.14); }
     .lesson-check-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
@@ -424,6 +435,10 @@
         <div id="pay-lessons-checklist"></div>
       </div>
       <div class="modal-footer">
+        <div class="countdown-box">
+          <span id="pay-countdown-label" style="font-size:11px; color:var(--rock-cyan); font-weight:700;">⏳ Residuo pacchetto (4/4):</span>
+          <span id="pay-countdown-amount" style="font-size:14px; font-weight:700; color:var(--rock-gold);">€ 90,00</span>
+        </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <span id="pay-selected-summary" style="font-size:12px; color:#fff; font-weight:600;">0 date collegate • 4 coperte</span>
           <span id="pay-calc-amount" style="font-size:20px; font-weight:700; color:var(--rock-green);">€ 0,00</span>
@@ -1307,6 +1322,21 @@
       const covered = Math.max(0, parseInt(document.getElementById('pay-covered-lessons').value, 10) || 0);
       const amount = Math.max(0, parseFloat(document.getElementById('pay-custom-amount').value) || 0);
       const creditDelta = Math.max(0, covered - count);
+
+      const unitQuota = covered > 0 ? (amount / covered) : childCfg.price;
+      const remainingLessons = Math.max(0, covered - count);
+      const remainingAmount = Math.max(0, amount - (count * unitQuota));
+      const extraLessons = Math.max(0, count - covered);
+
+      const cdLabel = document.getElementById('pay-countdown-label');
+      const cdAmt = document.getElementById('pay-countdown-amount');
+      if (cdLabel && cdAmt) {
+        cdLabel.innerText = extraLessons > 0
+          ? `⚠️ Residuo pacchetto (eccedenza +${extraLessons}):`
+          : `⏳ Residuo pacchetto (${remainingLessons}/${covered}):`;
+        cdAmt.innerText = `€ ${remainingAmount.toFixed(2)}`;
+        cdAmt.style.color = remainingAmount === 0 ? 'var(--rock-green)' : 'var(--rock-gold)';
+      }
 
       document.getElementById('pay-package-hint').innerText = creditDelta > 0
         ? `Credito generato: ${creditDelta} ${creditDelta === 1 ? 'lezione' : 'lezioni'} in anticipo (verranno scalate alle prossime lezioni).`
