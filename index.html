@@ -425,7 +425,7 @@
       </div>
       <div class="modal-footer">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span id="pay-selected-summary" style="font-size:12px; color:#fff; font-weight:600;">0 date collegate / 4 coperte</span>
+          <span id="pay-selected-summary" style="font-size:12px; color:#fff; font-weight:600;">0 date collegate • 4 coperte</span>
           <span id="pay-calc-amount" style="font-size:20px; font-weight:700; color:var(--rock-green);">€ 0,00</span>
         </div>
         <div id="pay-recover-summary" style="font-size:11px; color:#ff8080; font-weight:700; margin-bottom:10px; min-height:15px;"></div>
@@ -1597,12 +1597,295 @@
     }
 
     function exportToExcel() {
-      if (typeof XLSX === 'undefined') { alert("Libreria Excel non disponibile."); return; }
+      if (typeof XLSX === 'undefined') {
+        alert("Libreria Excel non disponibile. Verifica la connessione internet e ricarica la pagina.");
+        return;
+      }
+
       const wb = XLSX.utils.book_new();
-      const rows = [["Data", `${config.child1.name}`, `${config.child2.name}`]];
-      Object.keys(entries).sort().forEach(d => rows.push([d, entries[d].child1?.status || '', entries[d].child2?.status || '']));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Lezioni");
-      XLSX.writeFile(wb, "Registro_Lezioni_Musica.xlsx");
+      const fmtDateIT = (iso) => iso ? iso.split('-').reverse().join('/') : '';
+      const getWeekdayIT = (iso) => {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const days = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+        return days[dt.getDay()] || '';
+      };
+
+      const statusPlainLabel = (status) => {
+        switch (status) {
+          case 'done': return 'Fatta';
+          case 'recover': return 'Da recuperare';
+          case 'paid_not_done': return 'Pagata ma non fatta';
+          case 'maestro_absent': return 'Assenza Maestro';
+          case 'student_absent': return 'Assenza Alunno';
+          default: return '';
+        }
+      };
+
+      const styleHeader = {
+        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11 },
+        fill: { fgColor: { rgb: "1E293B" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: {
+          top: { style: "thin", color: { rgb: "94A3B8" } },
+          bottom: { style: "medium", color: { rgb: "0F172A" } },
+          left: { style: "thin", color: { rgb: "94A3B8" } },
+          right: { style: "thin", color: { rgb: "94A3B8" } }
+        }
+      };
+
+      const styleTitle = {
+        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 14 },
+        fill: { fgColor: { rgb: "0F172A" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+
+      const baseBorder = {
+        top: { style: "thin", color: { rgb: "CBD5E1" } },
+        bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+        left: { style: "thin", color: { rgb: "CBD5E1" } },
+        right: { style: "thin", color: { rgb: "CBD5E1" } }
+      };
+
+      const styleCell = (bg = "FFFFFF", align = "left", bold = false, numFmt = null) => {
+        const s = {
+          font: { bold, color: { rgb: "0F172A" }, sz: 10 },
+          fill: { fgColor: { rgb: bg } },
+          alignment: { horizontal: align, vertical: "center", wrapText: true },
+          border: baseBorder
+        };
+        if (numFmt) s.numFmt = numFmt;
+        return s;
+      };
+
+      const styleStatus = (statusText) => {
+        let bg = "FFFFFF", color = "0F172A";
+        if (statusText === "Fatta") { bg = "DCFCE7"; color = "166534"; }
+        else if (statusText === "Da recuperare") { bg = "FEF9C3"; color = "854D0E"; }
+        else if (statusText === "Pagata ma non fatta") { bg = "FEE2E2"; color = "991B1B"; }
+        else if (statusText === "Assenza Maestro") { bg = "F3E8FF"; color = "6B21A8"; }
+        else if (statusText === "Assenza Alunno") { bg = "FFEDD5"; color = "9A3412"; }
+        return {
+          font: { bold: !!statusText, color: { rgb: color }, sz: 10 },
+          fill: { fgColor: { rgb: bg } },
+          alignment: { horizontal: "center", vertical: "center" },
+          border: baseBorder
+        };
+      };
+
+      const applySheetStyles = (ws, headerRowIdx, colWidths, merges = [], autoFilterRef = null) => {
+        ws['!cols'] = colWidths.map(w => ({ wch: w }));
+        if (merges.length) ws['!merges'] = merges;
+        if (autoFilterRef) ws['!autofilter'] = { ref: autoFilterRef };
+        if (headerRowIdx >= 0) {
+          ws['!views'] = [{ state: 'frozen', ySplit: headerRowIdx + 1 }];
+        }
+      };
+
+      const sortedDates = Object.keys(entries).sort();
+      const stats = {
+        1: { done: 0, recover: 0, paid_not_done: 0, maestro_absent: 0, student_absent: 0 },
+        2: { done: 0, recover: 0, paid_not_done: 0, maestro_absent: 0, student_absent: 0 }
+      };
+
+      sortedDates.forEach(date => {
+        [1, 2].forEach(num => {
+          const st = entries[date]?.[`child${num}`]?.status;
+          if (st && stats[num][st] !== undefined) stats[num][st]++;
+        });
+      });
+
+      const unpaid1 = getUnpaidDoneLessons(1);
+      const unpaid2 = getUnpaidDoneLessons(2);
+      const credit1 = Number(credits.child1) || 0;
+      const credit2 = Number(credits.child2) || 0;
+      const paid1 = payments.filter(p => p.childNum === 1).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const paid2 = payments.filter(p => p.childNum === 2).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const unpaidAmt1 = unpaid1.length * (Number(config.child1.price) || 0);
+      const unpaidAmt2 = unpaid2.length * (Number(config.child2.price) || 0);
+
+      // 1. Riepilogo
+      const summaryRows = [
+        ["REGISTRO LEZIONI MUSICA — RIEPILOGO GENERALE", "", "", "", ""],
+        [`Esportato il ${new Date().toLocaleDateString('it-IT')} alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, "", "", "", ""],
+        ["", "", "", "", ""],
+        ["Voce / Metrica", config.child1.name, config.child2.name, "Totale", "Note"],
+        ["Strumento", config.child1.instrument, config.child2.instrument, "-", ""],
+        ["Prezzo Unitario (€)", Number(config.child1.price) || 0, Number(config.child2.price) || 0, "-", "Tariffa per lezione"],
+        ["Lezioni Fatte", stats[1].done, stats[2].done, stats[1].done + stats[2].done, "Totale storico"],
+        ["Da Recuperare", stats[1].recover, stats[2].recover, stats[1].recover + stats[2].recover, ""],
+        ["Pagate ma non fatte", stats[1].paid_not_done, stats[2].paid_not_done, stats[1].paid_not_done + stats[2].paid_not_done, ""],
+        ["Assenza Maestro", stats[1].maestro_absent, stats[2].maestro_absent, stats[1].maestro_absent + stats[2].maestro_absent, ""],
+        ["Assenza Alunno", stats[1].student_absent, stats[2].student_absent, stats[1].student_absent + stats[2].student_absent, ""],
+        ["Credito Lezioni Prepagate", credit1, credit2, credit1 + credit2, "Lezioni pagate in anticipo"],
+        ["Lezioni Fatte da Saldare (n.)", unpaid1.length, unpaid2.length, unpaid1.length + unpaid2.length, ""],
+        ["Importo da Saldare (€)", unpaidAmt1, unpaidAmt2, unpaidAmt1 + unpaidAmt2, "Calcolato sul prezzo unitario"],
+        ["Totale Pagato (€)", paid1, paid2, paid1 + paid2, "Somma di tutti i pagamenti"]
+      ];
+
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+      const sRange = XLSX.utils.decode_range(wsSummary['!ref']);
+      for (let c = 0; c <= sRange.e.c; c++) {
+        const ref0 = XLSX.utils.encode_cell({ r: 0, c });
+        if (wsSummary[ref0]) wsSummary[ref0].s = styleTitle;
+        const ref1 = XLSX.utils.encode_cell({ r: 1, c });
+        if (wsSummary[ref1]) wsSummary[ref1].s = { font: { italic: true, color: { rgb: "475569" }, sz: 10 } };
+        const refH = XLSX.utils.encode_cell({ r: 3, c });
+        if (wsSummary[refH]) wsSummary[refH].s = styleHeader;
+      }
+      for (let r = 4; r <= sRange.e.r; r++) {
+        const bg = (r % 2 === 0) ? "F8FAFC" : "FFFFFF";
+        const isCurrency = (r === 5 || r === 13 || r === 14);
+        const isHighlight = (r === 11 || r === 14);
+        for (let c = 0; c <= sRange.e.c; c++) {
+          const ref = XLSX.utils.encode_cell({ r, c });
+          if (!wsSummary[ref]) wsSummary[ref] = { t: 's', v: '' };
+          const align = (c === 0 || c === 4) ? 'left' : 'center';
+          const numFmt = (isCurrency && c >= 1 && c <= 3) ? '€ #,##0.00' : null;
+          wsSummary[ref].s = styleCell(isHighlight ? "ECFDF5" : bg, align, c === 0 || isHighlight, numFmt);
+        }
+      }
+      applySheetStyles(wsSummary, 3, [28, 18, 18, 16, 26], [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } }]);
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Riepilogo");
+
+      // 2. Registro Lezioni
+      const regRows = [
+        ["Data", "Giorno", "Mese", `${config.child1.name} — Stato`, `${config.child1.name} — Note`, `${config.child2.name} — Stato`, `${config.child2.name} — Note`]
+      ];
+      sortedDates.forEach(date => {
+        const e = entries[date] || {};
+        regRows.push([
+          fmtDateIT(date),
+          getWeekdayIT(date),
+          date.substring(0, 7),
+          statusPlainLabel(e.child1?.status),
+          e.child1?.note || '',
+          statusPlainLabel(e.child2?.status),
+          e.child2?.note || ''
+        ]);
+      });
+      const wsReg = XLSX.utils.aoa_to_sheet(regRows);
+      const rRange = XLSX.utils.decode_range(wsReg['!ref']);
+      for (let c = 0; c <= rRange.e.c; c++) wsReg[XLSX.utils.encode_cell({ r: 0, c })].s = styleHeader;
+      for (let r = 1; r <= rRange.e.r; r++) {
+        const bg = (r % 2 === 0) ? "F8FAFC" : "FFFFFF";
+        for (let c = 0; c <= rRange.e.c; c++) {
+          const ref = XLSX.utils.encode_cell({ r, c });
+          if (!wsReg[ref]) wsReg[ref] = { t: 's', v: '' };
+          if (c === 3 || c === 5) wsReg[ref].s = styleStatus(wsReg[ref].v);
+          else wsReg[ref].s = styleCell(bg, (c <= 2) ? 'center' : 'left', c === 0);
+        }
+      }
+      applySheetStyles(wsReg, 0, [13, 13, 10, 20, 28, 20, 28], [], wsReg['!ref']);
+      XLSX.utils.book_append_sheet(wb, wsReg, "Registro Lezioni");
+
+      // 3. Pagamenti
+      const payRows = [
+        ["Data Pagamento", "Mese Riepilogo", "Bambino", "Tipo", "Lezioni Coperte", "Date Collegate", "Credito +", "Importo (€)", "Costo Recuperi (€)", "Note"]
+      ];
+      const sortedPayments = [...payments].sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
+      sortedPayments.forEach(p => {
+        const childName = p.childNum === 1 ? config.child1.name : config.child2.name;
+        const tipo = p.usedCredit ? "Scalato da credito" : ((Number(p.creditDelta) || 0) > 0 ? "Pacchetto / Anticipato" : "Standard");
+        const linkedDates = Array.isArray(p.lessonDates) ? p.lessonDates.map(fmtDateIT).join(', ') : '';
+        payRows.push([
+          fmtDateIT(p.payDate),
+          p.month || '',
+          childName,
+          tipo,
+          Number(p.coveredLessons ?? (p.lessonDates?.length || 0)),
+          linkedDates,
+          Number(p.creditDelta || 0),
+          Number(p.amount || 0),
+          Number(p.recoverCost || 0),
+          p.note || ''
+        ]);
+      });
+      payRows.push(["TOTALE", "", "", "", "", "", "", sortedPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0), sortedPayments.reduce((s, p) => s + (Number(p.recoverCost) || 0), 0), ""]);
+
+      const wsPay = XLSX.utils.aoa_to_sheet(payRows);
+      const pRange = XLSX.utils.decode_range(wsPay['!ref']);
+      for (let c = 0; c <= pRange.e.c; c++) wsPay[XLSX.utils.encode_cell({ r: 0, c })].s = styleHeader;
+      for (let r = 1; r <= pRange.e.r; r++) {
+        const isTotal = (r === pRange.e.r);
+        const bg = isTotal ? "E2E8F0" : ((r % 2 === 0) ? "F8FAFC" : "FFFFFF");
+        for (let c = 0; c <= pRange.e.c; c++) {
+          const ref = XLSX.utils.encode_cell({ r, c });
+          if (!wsPay[ref]) wsPay[ref] = { t: 's', v: '' };
+          const isCurr = (c === 7 || c === 8);
+          const align = (c === 5 || c === 9) ? 'left' : (isCurr ? 'right' : 'center');
+          wsPay[ref].s = styleCell(bg, align, isTotal || c === 0, isCurr ? '€ #,##0.00' : null);
+        }
+      }
+      applySheetStyles(wsPay, 0, [14, 13, 15, 20, 14, 28, 11, 14, 16, 28], [], `A1:J${Math.max(1, payRows.length - 1)}`);
+      XLSX.utils.book_append_sheet(wb, wsPay, "Pagamenti");
+
+      // 4. Da Saldare
+      const unpaidRows = [["Data Lezione", "Giorno", "Mese", "Bambino", "Strumento", "Prezzo (€)", "Note"]];
+      [
+        { num: 1, list: unpaid1, cfg: config.child1 },
+        { num: 2, list: unpaid2, cfg: config.child2 }
+      ].forEach(({ list, cfg }) => {
+        list.forEach(item => {
+          unpaidRows.push([item.formattedDate, getWeekdayIT(item.date), item.month, cfg.name, cfg.instrument, Number(cfg.price) || 0, item.note || '']);
+        });
+      });
+      unpaidRows.push(["TOTALE", "", "", "", "", unpaidAmt1 + unpaidAmt2, ""]);
+
+      const wsUnpaid = XLSX.utils.aoa_to_sheet(unpaidRows);
+      const uRange = XLSX.utils.decode_range(wsUnpaid['!ref']);
+      for (let c = 0; c <= uRange.e.c; c++) wsUnpaid[XLSX.utils.encode_cell({ r: 0, c })].s = styleHeader;
+      for (let r = 1; r <= uRange.e.r; r++) {
+        const isTotal = (r === uRange.e.r);
+        const bg = isTotal ? "FEF3C7" : ((r % 2 === 0) ? "F8FAFC" : "FFFFFF");
+        for (let c = 0; c <= uRange.e.c; c++) {
+          const ref = XLSX.utils.encode_cell({ r, c });
+          if (!wsUnpaid[ref]) wsUnpaid[ref] = { t: 's', v: '' };
+          wsUnpaid[ref].s = styleCell(bg, (c === 6) ? 'left' : (c === 5 ? 'right' : 'center'), isTotal || c === 0, c === 5 ? '€ #,##0.00' : null);
+        }
+      }
+      applySheetStyles(wsUnpaid, 0, [13, 13, 10, 16, 15, 13, 30], [], `A1:G${Math.max(1, unpaidRows.length - 1)}`);
+      XLSX.utils.book_append_sheet(wb, wsUnpaid, "Da Saldare");
+
+      // 5. Riepilogo Mensile
+      const monthsSet = new Set();
+      sortedDates.forEach(d => monthsSet.add(d.substring(0, 7)));
+      payments.forEach(p => { if (p.month) monthsSet.add(p.month); });
+      const sortedMonths = Array.from(monthsSet).sort();
+
+      const monthRows = [
+        ["Mese", `${config.child1.name} Fatte`, `${config.child1.name} Pagato (€)`, `${config.child2.name} Fatte`, `${config.child2.name} Pagato (€)`, "Totale Fatte", "Totale Pagato (€)"]
+      ];
+      sortedMonths.forEach(m => {
+        let d1 = 0, d2 = 0;
+        sortedDates.filter(dt => dt.startsWith(m)).forEach(dt => {
+          if (entries[dt]?.child1?.status === 'done') d1++;
+          if (entries[dt]?.child2?.status === 'done') d2++;
+        });
+        const mPaid1 = payments.filter(p => p.childNum === 1 && p.month === m).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const mPaid2 = payments.filter(p => p.childNum === 2 && p.month === m).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        monthRows.push([m, d1, mPaid1, d2, mPaid2, d1 + d2, mPaid1 + mPaid2]);
+      });
+
+      const wsMonth = XLSX.utils.aoa_to_sheet(monthRows);
+      const mRange = XLSX.utils.decode_range(wsMonth['!ref']);
+      for (let c = 0; c <= mRange.e.c; c++) wsMonth[XLSX.utils.encode_cell({ r: 0, c })].s = styleHeader;
+      for (let r = 1; r <= mRange.e.r; r++) {
+        const bg = (r % 2 === 0) ? "F8FAFC" : "FFFFFF";
+        for (let c = 0; c <= mRange.e.c; c++) {
+          const ref = XLSX.utils.encode_cell({ r, c });
+          if (!wsMonth[ref]) wsMonth[ref] = { t: 's', v: '' };
+          const isCurr = (c === 2 || c === 4 || c === 6);
+          wsMonth[ref].s = styleCell(bg, isCurr ? 'right' : 'center', c === 0 || c === 6, isCurr ? '€ #,##0.00' : null);
+        }
+      }
+      applySheetStyles(wsMonth, 0, [12, 16, 18, 16, 18, 14, 18], [], wsMonth['!ref']);
+      XLSX.utils.book_append_sheet(wb, wsMonth, "Riepilogo Mensile");
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      XLSX.writeFile(wb, `Registro_Lezioni_Musica_${todayStr}.xlsx`);
+      showToast("Excel professionale esportato!");
     }
 
     function exportData() {
