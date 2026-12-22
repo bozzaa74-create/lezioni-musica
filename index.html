@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Registro Lezioni Musica</title>
-  
+
   <!-- SheetJS + stili Excel (con fallback) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script>
@@ -24,7 +24,7 @@
   <style>
     :root {
       --rock-bg: #121212;
-      --rock-card: rgba(10, 10, 10, 0.45); 
+      --rock-card: rgba(10, 10, 10, 0.45);
       --rock-black: rgba(0, 0, 0, 0.65);
       --rock-red: #ff2a2a;
       --rock-gold: #ffb703;
@@ -36,19 +36,19 @@
       --rock-border: rgba(255, 255, 255, 0.3);
     }
 
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-      font-family: 'Inter', sans-serif; 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
       font-weight: 400;
-      -webkit-tap-highlight-color: transparent; 
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body { 
-      background-color: var(--rock-bg); 
-      color: var(--rock-text); 
-      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); 
+    body {
+      background-color: var(--rock-bg);
+      color: var(--rock-text);
+      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
       position: relative;
     }
@@ -85,23 +85,23 @@
       align-content: space-around;
     }
 
-    header { 
-      background-color: rgba(0, 0, 0, 0.6); 
-      color: var(--rock-red); 
-      padding: 12px 16px; 
-      position: sticky; 
-      top: 0; 
-      z-index: 30; 
-      border-bottom: 3px solid var(--rock-red); 
+    header {
+      background-color: rgba(0, 0, 0, 0.6);
+      color: var(--rock-red);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 3px solid var(--rock-red);
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
 
-    header h1 { 
-      font-size: 18px; 
+    header h1 {
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: 0.5px;
       text-transform: uppercase;
@@ -109,9 +109,9 @@
       text-shadow: 2px 2px 4px #000000;
     }
 
-    header p { 
-      font-size: 11px; 
-      color: var(--rock-gold); 
+    header p {
+      font-size: 11px;
+      color: var(--rock-gold);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       font-weight: 600;
@@ -137,61 +137,61 @@
 
     main { max-width: 480px; margin: 0 auto; padding: 16px; position: relative; z-index: 10; }
 
-    .card { 
-      background: var(--rock-card); 
-      border-radius: 12px; 
-      padding: 16px; 
-      margin-bottom: 20px; 
-      border: 1.5px solid var(--rock-border); 
-      box-shadow: 0 8px 25px rgba(0,0,0,0.5); 
+    .card {
+      background: var(--rock-card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1.5px solid var(--rock-border);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
     }
 
-    .card-title { 
-      font-size: 17px; 
+    .card-title {
+      font-size: 17px;
       font-weight: 700;
-      color: var(--rock-gold); 
-      margin-bottom: 12px; 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
+      color: var(--rock-gold);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       text-shadow: 1px 1px 3px #000000;
     }
 
-    .badge { 
-      font-size: 11px; 
-      background: rgba(0, 0, 0, 0.7); 
-      color: var(--rock-cyan); 
-      padding: 4px 10px; 
-      border-radius: 20px; 
+    .badge {
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.7);
+      color: var(--rock-cyan);
+      padding: 4px 10px;
+      border-radius: 20px;
       border: 1px solid var(--rock-cyan);
       font-weight: 600;
     }
 
-    label { 
-      display: block; 
-      font-size: 12px; 
-      color: #ffffff; 
-      text-transform: uppercase; 
+    label {
+      display: block;
+      font-size: 12px;
+      color: #ffffff;
+      text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 6px; 
+      margin-bottom: 6px;
       font-weight: 700;
       text-shadow: 1px 1px 3px #000000;
     }
 
-    input, select { 
-      width: 100%; 
-      padding: 12px; 
-      background: rgba(0, 0, 0, 0.65); 
-      border: 1.5px solid var(--rock-border); 
-      border-radius: 8px; 
+    input, select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1.5px solid var(--rock-border);
+      border-radius: 8px;
       color: var(--rock-text);
-      font-size: 14px; 
-      outline: none; 
-      margin-bottom: 14px; 
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
       font-weight: 500;
     }
 
-    input:focus, select:focus { 
+    input:focus, select:focus {
       border-color: var(--rock-red);
       box-shadow: 0 0 10px rgba(255, 42, 42, 0.6);
       background: rgba(0, 0, 0, 0.85);
@@ -217,22 +217,22 @@
       color: transparent;
     }
 
-    .btn { 
-      width: 100%; 
-      background: linear-gradient(180deg, #ff4d4d 0%, #cc0000 100%); 
-      color: #ffffff; 
+    .btn {
+      width: 100%;
+      background: linear-gradient(180deg, #ff4d4d 0%, #cc0000 100%);
+      color: #ffffff;
       font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.5px;
-      padding: 12px; 
-      border: 1px solid rgba(255, 255, 255, 0.3); 
-      border-radius: 8px; 
-      cursor: pointer; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      gap: 8px; 
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); 
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
       text-transform: uppercase;
       text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
     }
@@ -251,6 +251,14 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    .drive-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .drive-status-line { font-size: 12px; color: #fff; margin-bottom: 6px; line-height: 1.4; text-shadow: 1px 1px 2px #000; }
@@ -286,15 +294,15 @@
     .stat-num { font-size: 19px; font-weight: 700; text-shadow: 1px 1px 3px #000; }
     .stat-desc { font-size: 10px; text-transform: uppercase; font-weight: 600; }
 
-    .total-banner { 
-      background: rgba(0, 0, 0, 0.65); 
-      color: var(--rock-text); 
-      border-radius: 12px; 
-      padding: 16px; 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      margin-bottom: 20px; 
+    .total-banner {
+      background: rgba(0, 0, 0, 0.65);
+      color: var(--rock-text);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
       border: 2px solid var(--rock-gold);
       box-shadow: 0 6px 15px rgba(0,0,0,0.6);
     }
@@ -652,11 +660,14 @@
       </div>
 
       <div class="card">
-        <div class="card-title" style="color:var(--rock-cyan); border-bottom:1.5px solid var(--rock-border); padding-bottom:8px;">☁️ Login & Google Drive</div>
+        <div class="card-title" style="color:var(--rock-cyan); border-bottom:1.5px solid var(--rock-border); padding-bottom:8px;">
+          <span>☁️ Login & Google Drive</span>
+          <span id="drive-sync-badge" class="badge">IN ATTESA</span>
+        </div>
         <div class="drive-box">
           <div id="drive-account-status" class="drive-status-line">Stato: Non connesso a Google Drive</div>
           <div id="drive-sync-meta" style="font-size:11px; color:var(--rock-gold); margin-bottom:4px;">Ultimo sync: mai</div>
-          <div id="drive-sync-state" style="font-size:11px; color:var(--rock-cyan); margin-bottom:10px;">Sync automatico: pronto</div>
+          <div id="drive-sync-state" style="font-size:11px; color:var(--rock-cyan); margin-bottom:10px;">Sync debounced (4s): pronto</div>
 
           <div style="margin-bottom:8px;">
             <button type="button" id="btn-drive-login" onclick="loginGoogleDrive()" class="btn btn-excel" style="width:100%; padding:10px; font-size:13px;">🔐 ACCEDI CON GOOGLE</button>
@@ -664,13 +675,13 @@
           </div>
 
           <div class="drive-grid-2">
-            <button type="button" id="btn-drive-upload" onclick="syncUploadToDrive(false)" class="btn btn-green btn-sm" style="width:100%; padding:10px;">☁️ FORZA SYNC ORA</button>
+            <button type="button" id="btn-drive-upload" onclick="manualSaveToDrive()" class="btn btn-green btn-sm" style="width:100%; padding:10px;">☁️ SALVA ORA SU DRIVE</button>
             <button type="button" id="btn-drive-download" onclick="syncDownloadFromDrive()" class="btn btn-secondary btn-sm" style="width:100%; padding:10px;">📥 SCARICA DA DRIVE</button>
           </div>
 
           <label class="checkbox-inline">
             <input type="checkbox" id="drive-auto-sync" onchange="toggleAutoSync()">
-            <span>Sincronizzazione automatica ogni 5 secondi</span>
+            <span>Sincronizzazione Drive debounced (4 secondi) su modifiche</span>
           </label>
         </div>
 
@@ -708,6 +719,7 @@
     const DEFAULT_GOOGLE_CLIENT_ID = "";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
     const DRIVE_BACKUP_FILENAME = "registro_lezioni_musica_backup.json";
+    const DEBOUNCE_MS = 4000;
 
     let config = JSON.parse(localStorage.getItem('music_app_config')) || {
       child1: { name: "Bambino 1", instrument: "Batteria", price: 22.50 },
@@ -723,22 +735,65 @@
       clientId: savedDriveSettings.clientId || DEFAULT_GOOGLE_CLIENT_ID,
       autoSync: typeof savedDriveSettings.autoSync === 'boolean' ? savedDriveSettings.autoSync : true,
       lastSyncAt: savedDriveSettings.lastSyncAt || null,
-      fileId: savedDriveSettings.fileId || null
+      fileId: savedDriveSettings.fileId || null,
+      lastSyncedHash: savedDriveSettings.lastSyncedHash || ""
     };
 
     let googleAccessToken = null;
     let googleTokenExpiresAt = 0;
     let tokenClient = null;
     let pendingDriveAction = null;
-    let isSyncingNow = false;
+
+    let isSyncing = false;
+    let isDirty = false;
+    let lastSyncedHash = driveSettings.lastSyncedHash || "";
     let syncDebounceTimer = null;
-    let pollSyncTimer = null;
     let lastCloudModified = "";
     let lastLocalEdit = Number(localStorage.getItem('music_app_last_local_edit') || 0);
 
     let activePaymentChildNum = 1;
     let editingPaymentId = null;
     let customAmountManuallyEdited = false;
+
+    function computeDataHash() {
+      const canonical = JSON.stringify({ config, entries, payments, credits });
+      let h = 2166136261;
+      for (let i = 0; i < canonical.length; i++) {
+        h ^= canonical.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function setSyncStatus(badgeText, badgeColor, stateText, stateColor = 'var(--rock-cyan)') {
+      const badge = document.getElementById('drive-sync-badge');
+      if (badge) {
+        badge.innerText = badgeText;
+        badge.style.color = badgeColor;
+        badge.style.borderColor = badgeColor;
+      }
+      const el = document.getElementById('drive-sync-state');
+      if (el) {
+        el.innerText = stateText;
+        el.style.color = stateColor;
+      }
+    }
+
+    function refreshSyncStatusIndicator() {
+      if (isSyncing) {
+        setSyncStatus('SYNC...', 'var(--rock-gold)', 'Sincronizzazione Drive in corso...', 'var(--rock-gold)');
+        return;
+      }
+      if (!hasValidGoogleToken()) {
+        setSyncStatus(isDirty ? 'LOCALE' : 'OFFLINE', 'var(--rock-gold)', isDirty ? 'Modifiche salvate in locale (non connesso)' : 'Non connesso a Drive', 'var(--rock-gold)');
+        return;
+      }
+      if (isDirty) {
+        setSyncStatus('DA INVIARE', 'var(--rock-gold)', 'Modifiche locali in attesa di sync (4s)', 'var(--rock-gold)');
+      } else {
+        setSyncStatus('SINCRONIZZATO', 'var(--rock-green)', 'Allineato con Google Drive', 'var(--rock-green)');
+      }
+    }
 
     document.addEventListener("DOMContentLoaded", () => {
       const today = new Date().toISOString().split('T')[0];
@@ -750,45 +805,91 @@
       loadDateData();
       updateDriveAuthUI();
 
+      // Riallineamento iniziale locale
+      const currentHash = computeDataHash();
+      isDirty = currentHash !== lastSyncedHash;
+      refreshSyncStatusIndicator();
+
       if (getActiveClientId()) {
         loadGoogleLibrary().then(() => {
           if (initTokenClient()) restoreGoogleSession();
         }).catch(() => {});
       }
 
-      startSyncLoop();
+      document.addEventListener("visibilitychange", handleVisibilityOrExit);
+      window.addEventListener("pagehide", handleVisibilityOrExit);
+      window.addEventListener("beforeunload", handleVisibilityOrExit);
     });
 
+    function handleVisibilityOrExit() {
+      if (document.hidden || event?.type === 'pagehide' || event?.type === 'beforeunload') {
+        persistCoreData();
+        if (syncDebounceTimer) {
+          clearTimeout(syncDebounceTimer);
+          syncDebounceTimer = null;
+        }
+        const currentHash = computeDataHash();
+        isDirty = currentHash !== lastSyncedHash;
+        if (isDirty && hasValidGoogleToken() && !isSyncing) {
+          syncUploadToDrive(true);
+        } else {
+          refreshSyncStatusIndicator();
+        }
+      } else {
+        // Rientro sulla scheda: riallineamento leggero se connesso e non sporco
+        if (hasValidGoogleToken() && !isDirty && !isSyncing) {
+          reconcileWithDrive(true);
+        } else {
+          refreshSyncStatusIndicator();
+        }
+      }
+    }
+
     function persistCoreData() {
-      localStorage.setItem('music_app_config', JSON.stringify(config));
-      localStorage.setItem('music_app_entries', JSON.stringify(entries));
-      localStorage.setItem('music_app_payments', JSON.stringify(payments));
-      localStorage.setItem('music_app_credits', JSON.stringify(credits));
+      try {
+        localStorage.setItem('music_app_config', JSON.stringify(config));
+        localStorage.setItem('music_app_entries', JSON.stringify(entries));
+        localStorage.setItem('music_app_payments', JSON.stringify(payments));
+        localStorage.setItem('music_app_credits', JSON.stringify(credits));
+      } catch (_) {}
     }
 
     function markLocalEditAndSync() {
+      persistCoreData();
       lastLocalEdit = Date.now();
-      localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit));
-      if (driveSettings.autoSync && hasValidGoogleToken()) scheduleDriveSync();
+      try { localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit)); } catch (_) {}
+
+      const currentHash = computeDataHash();
+      isDirty = currentHash !== lastSyncedHash;
+      refreshSyncStatusIndicator();
+
+      if (driveSettings.autoSync && isDirty && hasValidGoogleToken()) {
+        scheduleDriveSync();
+      }
     }
 
     function scheduleDriveSync() {
-      clearTimeout(syncDebounceTimer);
-      syncDebounceTimer = setTimeout(() => syncUploadToDrive(true), 1200);
+      if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => {
+        syncDebounceTimer = null;
+        if (!isDirty || isSyncing) return;
+        if (computeDataHash() === lastSyncedHash) {
+          isDirty = false;
+          refreshSyncStatusIndicator();
+          return;
+        }
+        syncUploadToDrive(true);
+      }, DEBOUNCE_MS);
     }
 
-    function startSyncLoop() {
-      if (pollSyncTimer) clearInterval(pollSyncTimer);
-      pollSyncTimer = setInterval(() => {
-        if (!driveSettings.autoSync || isSyncingNow || document.hidden) return;
-        if (!hasValidGoogleToken()) return;
-        syncBidirectional(true);
-      }, 5000);
-    }
-
-    function setSyncStateText(text, color = 'var(--rock-cyan)') {
-      const el = document.getElementById('drive-sync-state');
-      if (el) { el.innerText = text; el.style.color = color; }
+    function manualSaveToDrive() {
+      if (syncDebounceTimer) {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = null;
+      }
+      persistCoreData();
+      isDirty = true;
+      syncUploadToDrive(false);
     }
 
     function showToast(msg) {
@@ -805,7 +906,10 @@
       const activeNav = document.getElementById(`nav-${tabId}`);
       if (activeNav) activeNav.classList.add('active');
       if (tabId === 'summary') renderSummary();
-      if (tabId === 'options') updateDriveAuthUI();
+      if (tabId === 'options') {
+        updateDriveAuthUI();
+        refreshSyncStatusIndicator();
+      }
     }
 
     function applyConfig() {
@@ -843,7 +947,8 @@
     }
 
     function persistDriveSettings() {
-      localStorage.setItem('music_app_drive_settings', JSON.stringify(driveSettings));
+      driveSettings.lastSyncedHash = lastSyncedHash;
+      try { localStorage.setItem('music_app_drive_settings', JSON.stringify(driveSettings)); } catch (_) {}
       updateLastSyncLabel();
     }
 
@@ -856,6 +961,7 @@
       lastCloudModified = "";
       persistDriveSettings();
       updateDriveAuthUI();
+      refreshSyncStatusIndicator();
       showToast(val ? "Google Client ID salvato!" : "Google Client ID rimosso.");
       if (val) {
         loadGoogleLibrary().then(() => {
@@ -867,11 +973,10 @@
     function toggleAutoSync() {
       driveSettings.autoSync = !!document.getElementById('drive-auto-sync').checked;
       persistDriveSettings();
-      setSyncStateText(
-        driveSettings.autoSync ? "Sync automatico ogni 5s: attivo" : "Sync automatico: disattivato",
-        driveSettings.autoSync ? 'var(--rock-green)' : 'var(--rock-gold)'
-      );
-      if (driveSettings.autoSync && hasValidGoogleToken()) syncBidirectional(true);
+      if (driveSettings.autoSync && isDirty && hasValidGoogleToken()) {
+        scheduleDriveSync();
+      }
+      refreshSyncStatusIndicator();
     }
 
     function getActiveClientId() {
@@ -899,7 +1004,7 @@
       if (statusEl) {
         statusEl.innerHTML = isLoggedIn
           ? `Stato: <strong style="color:var(--rock-green);">Connesso a Google Drive</strong>`
-          : `Stato: <strong style="color:var(--rock-gold);">Non connesso</strong> — accedi per sincronizzare ogni 5s`;
+          : `Stato: <strong style="color:var(--rock-gold);">Non connesso</strong> — salvataggio locale attivo`;
       }
       if (loginBtn) { loginBtn.classList.toggle('hidden', isLoggedIn); loginBtn.disabled = isLoggedIn; }
       if (logoutBtn) { logoutBtn.classList.toggle('hidden', !isLoggedIn); logoutBtn.disabled = !isLoggedIn; }
@@ -940,7 +1045,7 @@
             if (tokenResponse && tokenResponse.error) {
               pendingDriveAction = null;
               updateDriveAuthUI();
-              setSyncStateText("Accesso non completato", 'var(--rock-gold)');
+              refreshSyncStatusIndicator();
               return;
             }
             if (tokenResponse && tokenResponse.access_token) {
@@ -952,7 +1057,7 @@
               const action = pendingDriveAction;
               pendingDriveAction = null;
               if (typeof action === 'function') await action();
-              else await startLiveSync();
+              else await reconcileWithDrive(true);
             }
           }
         });
@@ -983,18 +1088,21 @@
       driveSettings.autoSync = true;
       persistDriveSettings();
       applyDriveSettingsUI();
-      ensureGoogleToken(() => startLiveSync(), true);
+      ensureGoogleToken(() => reconcileWithDrive(true), true);
     }
 
     function logoutGoogleDrive() {
-      clearTimeout(syncDebounceTimer);
+      if (syncDebounceTimer) {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = null;
+      }
       const tokenToRevoke = googleAccessToken;
       googleAccessToken = null;
       googleTokenExpiresAt = 0;
       pendingDriveAction = null;
       lastCloudModified = "";
       updateDriveAuthUI();
-      setSyncStateText("Sync automatico in pausa (disconnesso)", 'var(--rock-gold)');
+      refreshSyncStatusIndicator();
       if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
         google.accounts.oauth2.revoke(tokenToRevoke, () => {});
       }
@@ -1013,11 +1121,10 @@
     }
 
     function buildBackupPayload() {
-      const updatedAtIso = new Date().toISOString();
       return {
         app: "registro_lezioni_musica",
-        version: 3,
-        updatedAt: updatedAtIso,
+        version: 4,
+        updatedAt: new Date().toISOString(),
         lastLocalEdit: lastLocalEdit || Date.now(),
         config, entries, payments, credits
       };
@@ -1052,7 +1159,10 @@
 
       const cloudEditMs = Number(imported.lastLocalEdit) || Date.parse(imported.updatedAt || fileMeta?.modifiedTime || 0) || Date.now();
       lastLocalEdit = cloudEditMs;
-      localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit));
+      try { localStorage.setItem('music_app_last_local_edit', String(lastLocalEdit)); } catch (_) {}
+
+      lastSyncedHash = computeDataHash();
+      isDirty = false;
 
       if (fileMeta?.id) driveSettings.fileId = fileMeta.id;
       lastCloudModified = fileMeta?.modifiedTime || imported.updatedAt || new Date().toISOString();
@@ -1062,26 +1172,37 @@
       applyConfig();
       loadDateData();
       if (!document.getElementById('tab-summary').classList.contains('hidden')) renderSummary();
+      refreshSyncStatusIndicator();
       if (!quiet) showToast("Dati sincronizzati da Google Drive!");
       return true;
     }
 
     async function syncUploadToDrive(silent = false) {
       if (!hasValidGoogleToken()) {
-        if (silent) return;
+        if (silent) { refreshSyncStatusIndicator(); return; }
         await ensureGoogleToken(() => syncUploadToDrive(false), true);
         return;
       }
-      if (isSyncingNow) return;
-      isSyncingNow = true;
-      setSyncStateText("Sincronizzazione in corso...", 'var(--rock-gold)');
+      if (isSyncing) return;
+
+      const currentHash = computeDataHash();
+      if (!isDirty && currentHash === lastSyncedHash) {
+        refreshSyncStatusIndicator();
+        return;
+      }
+
+      isSyncing = true;
+      refreshSyncStatusIndicator();
       try {
         const existingFile = await findDriveBackupFile();
         const payload = buildBackupPayload();
         const jsonString = JSON.stringify(payload, null, 2);
+
         if (existingFile) {
           const updRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFile.id)}?uploadType=media`, {
-            method: 'PATCH', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' }, body: jsonString
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' },
+            body: jsonString
           });
           if (!updRes.ok) throw new Error(`Errore aggiornamento Drive (${updRes.status})`);
           driveSettings.fileId = existingFile.id;
@@ -1090,67 +1211,87 @@
           const boundary = '-------MusicAppBoundary' + Date.now();
           const multipartBody = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonString}\r\n--${boundary}--`;
           const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
-            method: 'POST', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary="${boundary}"` }, body: multipartBody
+            method: 'POST',
+            headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary="${boundary}"` },
+            body: multipartBody
           });
           if (!createRes.ok) throw new Error(`Errore creazione file Drive (${createRes.status})`);
           const created = await createRes.json();
           driveSettings.fileId = created.id;
         }
+
         const freshFile = await findDriveBackupFile();
         lastCloudModified = freshFile?.modifiedTime || payload.updatedAt;
+        lastSyncedHash = currentHash;
+        isDirty = computeDataHash() !== lastSyncedHash;
         driveSettings.lastSyncAt = new Date().toISOString();
         persistDriveSettings();
-        setSyncStateText("Sincronizzato OK (ogni 5s)", 'var(--rock-green)');
+
+        if (isDirty && driveSettings.autoSync) {
+          scheduleDriveSync();
+        }
+        refreshSyncStatusIndicator();
         if (!silent) showToast("Salvato su Google Drive!");
       } catch (err) {
-        setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)');
+        setSyncStatus('ERRORE', 'var(--rock-red)', "Errore sync: " + err.message, 'var(--rock-red)');
         if (!silent) alert("Errore salvataggio su Google Drive: " + err.message);
-      } finally { isSyncingNow = false; }
+      } finally {
+        isSyncing = false;
+        refreshSyncStatusIndicator();
+      }
     }
 
     async function syncDownloadFromDrive() {
       if (!hasValidGoogleToken()) { await ensureGoogleToken(() => syncDownloadFromDrive(), true); return; }
-      setSyncStateText("Scaricamento da Drive...", 'var(--rock-gold)');
+      if (syncDebounceTimer) { clearTimeout(syncDebounceTimer); syncDebounceTimer = null; }
+      setSyncStatus('DOWNLOAD', 'var(--rock-gold)', "Scaricamento da Drive...", 'var(--rock-gold)');
       try {
         const file = await findDriveBackupFile();
-        if (!file) { setSyncStateText("Nessun file trovato su Drive", 'var(--rock-gold)'); alert("Nessun file di backup trovato su Google Drive."); return; }
+        if (!file) {
+          refreshSyncStatusIndicator();
+          alert("Nessun file di backup trovato su Google Drive.");
+          return;
+        }
         const imported = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
-        if (!applyCloudPayload(imported, file, false)) { alert("File su Google Drive non valido."); return; }
-        setSyncStateText("Scaricato da Drive OK", 'var(--rock-green)');
+        if (!applyCloudPayload(imported, file, false)) {
+          alert("File su Google Drive non valido.");
+          return;
+        }
       } catch (err) {
-        setSyncStateText("Errore download: " + err.message, 'var(--rock-red)');
+        setSyncStatus('ERRORE', 'var(--rock-red)', "Errore download: " + err.message, 'var(--rock-red)');
         alert("Errore download da Google Drive: " + err.message);
       }
     }
 
-    async function syncBidirectional(silent = true) {
-      if (!hasValidGoogleToken() || isSyncingNow) return;
+    async function reconcileWithDrive(silent = true) {
+      if (!hasValidGoogleToken() || isSyncing) return;
       try {
         const file = await findDriveBackupFile();
-        if (!file) { await syncUploadToDrive(silent); return; }
+        if (!file) {
+          if (isDirty) await syncUploadToDrive(silent);
+          else refreshSyncStatusIndicator();
+          return;
+        }
+        if (isDirty) {
+          if (driveSettings.autoSync) scheduleDriveSync();
+          refreshSyncStatusIndicator();
+          return;
+        }
         if (file.modifiedTime && file.modifiedTime === lastCloudModified) {
-          if (lastLocalEdit > Date.parse(file.modifiedTime || 0) + 1500) await syncUploadToDrive(silent);
+          refreshSyncStatusIndicator();
           return;
         }
         const imported = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
         const cloudEditMs = Number(imported?.lastLocalEdit) || Date.parse(imported?.updatedAt || file.modifiedTime || 0) || 0;
-        if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) await syncUploadToDrive(silent);
-        else { applyCloudPayload(imported, file, true); setSyncStateText("Aggiornato da Drive OK (ogni 5s)", 'var(--rock-green)'); }
-      } catch (err) { setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)'); }
-    }
-
-    async function startLiveSync() {
-      if (!hasValidGoogleToken()) return;
-      try {
-        const file = await findDriveBackupFile();
-        if (file) {
-          const imported = await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
-          const cloudEditMs = Number(imported?.lastLocalEdit) || Date.parse(imported?.updatedAt || file.modifiedTime || 0) || 0;
-          if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) await syncUploadToDrive(true);
-          else { applyCloudPayload(imported, file, true); setSyncStateText("Sincronizzato OK (ogni 5s)", 'var(--rock-green)'); }
-        } else { await syncUploadToDrive(true); }
-      } catch (err) { setSyncStateText("Errore sync: " + err.message, 'var(--rock-red)'); }
-      startSyncLoop();
+        if (lastLocalEdit && lastLocalEdit > cloudEditMs + 1500) {
+          isDirty = true;
+          await syncUploadToDrive(silent);
+        } else {
+          applyCloudPayload(imported, file, silent);
+        }
+      } catch (err) {
+        setSyncStatus('ERRORE', 'var(--rock-red)', "Errore sync: " + err.message, 'var(--rock-red)');
+      }
     }
 
     function changeDate(delta) {
@@ -1179,7 +1320,6 @@
         status: document.getElementById(`${childKey}-status`).value,
         note: document.getElementById(`${childKey}-note`).value
       };
-      persistCoreData();
       markLocalEditAndSync();
       showToast("Salvataggio completato!");
     }
@@ -1396,7 +1536,6 @@
       payments = editingPaymentId ? payments.map(p => p.id === editingPaymentId ? payload : p) : [...payments, payload];
       credits[childKey] = Math.max(0, (Number(credits[childKey]) || 0) - prevCreditDelta + newCreditDelta);
 
-      persistCoreData();
       markLocalEditAndSync();
       closePaymentModal();
       renderSummary();
@@ -1435,7 +1574,6 @@
       });
 
       credits[childKey] = availableCredit - 1;
-      persistCoreData();
       markLocalEditAndSync();
       renderSummary();
       showToast(`Scalato 1 credito su ${nextLesson.formattedDate}!`);
@@ -1454,7 +1592,6 @@
       }
 
       payments = payments.filter(p => p.id !== paymentId);
-      persistCoreData();
       markLocalEditAndSync();
       renderSummary();
       showToast("Pagamento eliminato.");
@@ -1620,7 +1757,6 @@
       config.child2.name = document.getElementById('cfg-child2-name').value || "Bambino 2";
       config.child2.instrument = document.getElementById('cfg-child2-instr').value || "Chitarra";
       config.child2.price = parseFloat(document.getElementById('cfg-child2-price').value) || 0;
-      persistCoreData();
       applyConfig();
       markLocalEditAndSync();
       showToast("Impostazioni salvate!");
@@ -1939,7 +2075,6 @@
             credits = data.credits && typeof data.credits === 'object'
               ? { child1: Number(data.credits.child1) || 0, child2: Number(data.credits.child2) || 0 }
               : { child1: 0, child2: 0 };
-            persistCoreData();
             applyConfig();
             loadDateData();
             markLocalEditAndSync();
